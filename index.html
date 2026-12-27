@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="knowno">
 <style>
   body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; color: #222; }
-  h1 { margin: 0 0 16px; }
+  h1 { margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   form { display: grid; gap: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
   input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
   button { padding: 8px 12px; font-size: 15px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
@@ -38,61 +39,64 @@
   textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
   .dict { padding: 8px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; font-size: 14px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
+  .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: #111; color: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
   footer { margin-top: 24px; font-size: 12px; color: #999; }
   .warn { padding: 8px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; font-size: 14px; }
 </style>
 </head>
 <body>
-<h1>knowno</h1>
+<header class="top"><h1>knowno</h1><button id="langBtn" type="button" class="sub"></button></header>
 
 <form id="form">
-  <input id="term" type="text" placeholder="単語・表現" required>
+  <input id="term" type="text" data-ph="term" required>
   <div id="warn" class="warn" hidden></div>
-  <input id="note" type="text" placeholder="意味・メモ（任意）">
-  <label><input id="hinted" type="checkbox"> ヒントが必要だった</label>
+  <input id="note" type="text" data-ph="note">
+  <label><input id="hinted" type="checkbox"> <span data-t="hinted"></span></label>
   <div class="row">
-    <button id="lookup" type="button">調べる</button>
-    <button type="submit" class="sub">記録だけ</button>
+    <button id="lookup" type="button" data-t="lookup"></button>
+    <button type="submit" class="sub" data-t="recordOnly"></button>
     <span id="lookupMsg" class="meta"></span>
   </div>
-  <div class="row meta">調べ方：
-    <label><input type="radio" name="mode" value="auto"> 自動（両方）</label>
-    <label><input type="radio" name="mode" value="dict"> 内蔵辞書</label>
-    <label><input type="radio" name="mode" value="google"> Google翻訳</label>
+  <div class="row meta"><span data-t="mode"></span>
+    <label><input type="radio" name="mode" value="auto"> <span data-t="modeAuto"></span></label>
+    <label><input type="radio" name="mode" value="dict"> <span data-t="modeDict"></span></label>
+    <label><input type="radio" name="mode" value="google"> <span data-t="modeGoogle"></span></label>
   </div>
   <div id="dictResult" class="dict" hidden></div>
 </form>
 
 <details>
-  <summary>まとめて記録・バックアップ</summary>
-  <p class="meta">1行に1つ「単語 = 意味」（タブ区切りも可）。スプレッドシートからのコピペもOK。</p>
-  <textarea id="bulk" placeholder="apple = りんご&#10;take off = 離陸する"></textarea>
+  <summary data-t="bulkTitle"></summary>
+  <p class="meta" data-t="bulkHelp"></p>
+  <textarea id="bulk" data-ph="bulk"></textarea>
   <div class="row">
-    <label><input id="bulkHinted" type="checkbox" checked> ヒントありとして記録</label>
-    <button id="bulkAdd" type="button">まとめて記録</button>
+    <label><input id="bulkHinted" type="checkbox" checked> <span data-t="bulkHinted"></span></label>
+    <button id="bulkAdd" type="button" data-t="bulkAdd"></button>
   </div>
   <div class="row">
-    <button id="exportJson" type="button" class="sub">バックアップを保存（JSON）</button>
-    <button id="importJson" type="button" class="sub">バックアップから復元</button>
+    <button id="exportJson" type="button" class="sub" data-t="exportJson"></button>
+    <button id="importJson" type="button" class="sub" data-t="importJson"></button>
     <input id="importFile" type="file" accept=".json,application/json" hidden>
-    <button id="exportCsv" type="button" class="sub">Anki用CSVを保存</button>
+    <button id="exportCsv" type="button" class="sub" data-t="exportCsv"></button>
   </div>
   <div id="bulkMsg" class="meta"></div>
 </details>
 
 <div class="quiz">
-  <h2>出題（ヒントあり・前日以前の記録）</h2>
+  <h2 data-t="quizTitle"></h2>
   <div id="quiz"></div>
 </div>
 
 <div class="filters">
-  <label><input id="onlyHinted" type="checkbox"> ヒントありのみ表示</label>
+  <label><input id="onlyHinted" type="checkbox"> <span data-t="onlyHinted"></span></label>
   <span id="count" class="meta"></span>
 </div>
 
 <ul id="list"></ul>
 
-<footer>内蔵辞書：EJDict-hand（CC0 / パブリックドメイン）</footer>
+<div id="updateBar" class="update" hidden><span data-t="updateMsg"></span> <button id="updateBtn" type="button" data-t="updateBtn"></button></div>
+
+<footer data-t="footer"></footer>
 
 <script src="dict/ejdict.js"></script>
 <script>
@@ -103,12 +107,90 @@ let items = load();
 
 const $ = id => document.getElementById(id);
 
+// 画面の言語（日本語 / 英語）
+const LANG_KEY = 'knowno.lang';
+let lang = localStorage.getItem(LANG_KEY) || (navigator.language.startsWith('ja') ? 'ja' : 'en');
+const TEXT = {
+  ja: {
+    langBtn: 'English',
+    term: '単語・表現', note: '意味・メモ（任意）', hinted: 'ヒントが必要だった',
+    lookup: '調べる', recordOnly: '記録だけ',
+    mode: '調べ方：', modeAuto: '自動（両方）', modeDict: '内蔵辞書', modeGoogle: 'Google翻訳',
+    bulkTitle: 'まとめて記録・バックアップ',
+    bulkHelp: '1行に1つ「単語 = 意味」（タブ区切りも可）。スプレッドシートからのコピペもOK。',
+    bulk: 'apple = りんご\ntake off = 離陸する',
+    bulkHinted: 'ヒントありとして記録', bulkAdd: 'まとめて記録',
+    exportJson: 'バックアップを保存（JSON）', importJson: 'バックアップから復元', exportCsv: 'Anki用CSVを保存',
+    quizTitle: '出題（ヒントあり・前日以前の記録）', onlyHinted: 'ヒントありのみ表示',
+    updateMsg: '新しい版があります', updateBtn: '更新する',
+    footer: '内蔵辞書：EJDict-hand（CC0 / パブリックドメイン）',
+    count: (n, h) => `${n}件 / ヒントあり ${h}件`,
+    empty: 'まだ記録がありません',
+    noNote: '意味が未入力（タップで入力）・',
+    lookups: n => `${n}回調べた`, next: d => `次回 ${d}`,
+    editTitle: 'タップで意味を編集', editPrompt: w => `「${w}」の意味・メモ`,
+    flagOn: 'ヒントあり', flagOff: 'ヒントなし',
+    del: '削除', delConfirm: w => `「${w}」を削除しますか？`,
+    notFound: '内蔵辞書に見つかりませんでした（英単語のみ対応）',
+    offline: 'オフラインのため内蔵辞書で調べました。',
+    recorded: '記録しました', reRecorded: '調べ直しとして記録しました', addLater: '（意味は履歴をタップして追記）',
+    bulkDone: (a, b) => `新規 ${a}件・調べ直し ${b}件を記録しました`,
+    badBackup: 'knownoのバックアップファイルではありません',
+    restoreConfirm: n => `${n}件を復元します。同じ記録はバックアップの内容で上書きします。よろしいですか？`,
+    restored: n => `${n}件を復元しました`,
+    warn: (w, n, d, c) => `前に調べたよ！「${w}」${n ? '＝' + n : ''}（${d} 記録・${c}回目）記録すると再出題に戻します。`,
+    noQuiz: '今日出題できる記録はありません', quizNoNote: '（メモなし）',
+    reveal: '答えを見る',
+    knew: d => `覚えてた（${d}日後）`, graduate: '覚えてた（卒業）', forgot: d => `忘れてた（${d}日後）`,
+  },
+  en: {
+    langBtn: '日本語',
+    term: 'Word or phrase', note: 'Meaning / note (optional)', hinted: 'I needed a hint',
+    lookup: 'Look up', recordOnly: 'Save only',
+    mode: 'Look up with: ', modeAuto: 'Auto (both)', modeDict: 'Built-in dictionary', modeGoogle: 'Google Translate',
+    bulkTitle: 'Bulk add & backup',
+    bulkHelp: 'One "word = meaning" per line (tabs also work). You can paste from a spreadsheet.',
+    bulk: 'apple = りんご\ntake off = 離陸する',
+    bulkHinted: 'Save as "needed a hint"', bulkAdd: 'Add all',
+    exportJson: 'Save backup (JSON)', importJson: 'Restore from backup', exportCsv: 'Save CSV for Anki',
+    quizTitle: 'Review (hinted items from before today)', onlyHinted: 'Show hinted only',
+    updateMsg: 'A new version is available', updateBtn: 'Update',
+    footer: 'Built-in dictionary: EJDict-hand (CC0 / public domain)',
+    count: (n, h) => `${n} items / ${h} hinted`,
+    empty: 'No records yet',
+    noNote: 'No meaning yet (tap to add) · ',
+    lookups: n => `looked up ${n} times`, next: d => `next ${d}`,
+    editTitle: 'Tap to edit the meaning', editPrompt: w => `Meaning / note for "${w}"`,
+    flagOn: 'Hinted', flagOff: 'No hint',
+    del: 'Delete', delConfirm: w => `Delete "${w}"?`,
+    notFound: 'Not found in the built-in dictionary (English words only)',
+    offline: 'Offline, so the built-in dictionary was used. ',
+    recorded: 'Saved', reRecorded: 'Saved as a repeat lookup', addLater: ' (tap it in the history to add the meaning)',
+    bulkDone: (a, b) => `Saved ${a} new, ${b} repeat lookups`,
+    badBackup: 'This is not a knowno backup file',
+    restoreConfirm: n => `Restore ${n} items? Matching records will be overwritten by the backup.`,
+    restored: n => `Restored ${n} items`,
+    warn: (w, n, d, c) => `You looked this up before! "${w}"${n ? ' = ' + n : ''} (saved ${d}, lookup #${c}). Saving puts it back into review.`,
+    noQuiz: 'Nothing to review today', quizNoNote: '(no note)',
+    reveal: 'Show answer',
+    knew: d => `I knew it (in ${d} days)`, graduate: 'I knew it (graduate)', forgot: d => `I forgot (in ${d} day)`,
+  },
+};
+const t = (k, ...a) => { const v = TEXT[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const locale = () => (lang === 'ja' ? 'ja-JP' : 'en-US');
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = t(el.dataset.ph));
+  $('langBtn').textContent = t('langBtn');
+}
+
 function render() {
   const shown = $('onlyHinted').checked ? items.filter(i => i.hinted) : items;
-  $('count').textContent = `${shown.length}件 / ヒントあり ${items.filter(i => i.hinted).length}件`;
+  $('count').textContent = t('count', shown.length, items.filter(i => i.hinted).length);
   const list = $('list');
   list.innerHTML = '';
-  if (!shown.length) list.innerHTML = '<li class="empty">まだ記録がありません</li>';
+  if (!shown.length) list.innerHTML = `<li class="empty">${t('empty')}</li>`;
   for (const item of shown) {
     const li = document.createElement('li');
     const main = document.createElement('div');
@@ -118,27 +200,27 @@ function render() {
     term.textContent = item.term;
     const meta = document.createElement('div');
     meta.className = 'meta';
-    if (!item.note) { const t = document.createElement('span'); t.className = 'todo'; t.textContent = '意味が未入力（タップで入力）・'; meta.append(t); }
-    meta.append([item.note, new Date(item.createdAt).toLocaleString('ja-JP'), item.lookups > 1 && `${item.lookups}回調べた`, item.hinted && `次回 ${dueOf(item).toLocaleDateString('ja-JP')}`].filter(Boolean).join(' ・ '));
+    if (!item.note) { const s = document.createElement('span'); s.className = 'todo'; s.textContent = t('noNote'); meta.append(s); }
+    meta.append([item.note, new Date(item.createdAt).toLocaleString(locale()), item.lookups > 1 && t('lookups', item.lookups), item.hinted && t('next', dueOf(item).toLocaleDateString(locale()))].filter(Boolean).join(' ・ '));
     main.append(term, meta);
-    main.title = 'タップで意味を編集';
+    main.title = t('editTitle');
     main.onclick = () => {
-      const v = prompt(`「${item.term}」の意味・メモ`, item.note || '');
+      const v = prompt(t('editPrompt', item.term), item.note || '');
       if (v === null) return;
       item.note = v.trim(); save(items); render();
     };
 
     const flag = document.createElement('button');
     flag.className = 'flag' + (item.hinted ? ' on' : '');
-    flag.textContent = item.hinted ? 'ヒントあり' : 'ヒントなし';
+    flag.textContent = item.hinted ? t('flagOn') : t('flagOff');
     flag.onclick = () => { item.hinted = !item.hinted; if (item.hinted) schedule(item, 0); save(items); render(); };
 
     const del = document.createElement('button');
     del.className = 'del';
     del.textContent = '✕';
-    del.title = '削除';
+    del.title = t('del');
     del.onclick = () => {
-      if (!confirm(`「${item.term}」を削除しますか？`)) return;
+      if (!confirm(t('delConfirm', item.term))) return;
       items = items.filter(i => i.id !== item.id); save(items); render();
     };
 
@@ -205,17 +287,17 @@ $('lookup').onclick = () => {
   const hit = useDict ? lookupDict(term) : null;
   const box = $('dictResult');
   box.hidden = !useDict || (useGoogle && !hit);
-  box.textContent = hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : '内蔵辞書に見つかりませんでした（英単語のみ対応）';
+  box.textContent = hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : t('notFound');
   if (hit && !$('note').value.trim()) $('note').value = shortMeaning(hit.meaning);
   if (useGoogle) {
-    const tl = /[\u3040-\u30ff\u4e00-\u9fff]/.test(term) ? 'en' : 'ja'; // 日本語なら英語へ、それ以外は日本語へ
+    const tl = lang === 'en' || /[\u3040-\u30ff\u4e00-\u9fff]/.test(term) ? 'en' : 'ja'; // 英語画面なら英語へ。日本語画面では日本語→英語、それ以外→日本語
     window.open(`https://translate.google.com/?sl=auto&tl=${tl}&text=${encodeURIComponent(term)}&op=translate`, '_blank');
   }
   const isNew = record(term, $('note').value.trim(), true);
   save(items);
   $('form').reset();
   showWarn();
-  $('lookupMsg').textContent = (!online && mode !== 'dict' ? 'オフラインのため内蔵辞書で調べました。' : '') + (isNew ? '記録しました' : '調べ直しとして記録しました') + (hit ? '' : '（意味は履歴をタップして追記）');
+  $('lookupMsg').textContent = (!online && mode !== 'dict' ? t('offline') : '') + (isNew ? t('recorded') : t('reRecorded')) + (hit ? '' : t('addLater'));
   $('term').focus();
   render();
 };
@@ -250,7 +332,7 @@ $('bulkAdd').onclick = () => {
   }
   save(items);
   $('bulk').value = '';
-  $('bulkMsg').textContent = `新規 ${added}件・調べ直し ${again}件を記録しました`;
+  $('bulkMsg').textContent = t('bulkDone', added, again);
   render();
 };
 
@@ -275,13 +357,13 @@ $('importFile').onchange = async e => {
   if (!file) return;
   let data;
   try { data = JSON.parse(await file.text()); } catch { data = null; }
-  if (!Array.isArray(data) || !data.every(i => i && i.id && i.term)) { alert('knownoのバックアップファイルではありません'); return; }
-  if (!confirm(`${data.length}件を復元します。同じ記録はバックアップの内容で上書きします。よろしいですか？`)) return;
+  if (!Array.isArray(data) || !data.every(i => i && i.id && i.term)) { alert(t('badBackup')); return; }
+  if (!confirm(t('restoreConfirm', data.length))) return;
   const byId = new Map(items.map(i => [i.id, i]));
   for (const i of data) byId.set(i.id, i);
   items = [...byId.values()].sort((a, b) => new Date(b.lastAt || b.createdAt) - new Date(a.lastAt || a.createdAt));
   save(items);
-  $('bulkMsg').textContent = `${data.length}件を復元しました`;
+  $('bulkMsg').textContent = t('restored', data.length);
   render();
 };
 
@@ -294,7 +376,7 @@ function showWarn() {
   const past = $('term').value.trim() && findPast($('term').value);
   box.hidden = !past;
   if (!past) return;
-  box.textContent = `前に調べたよ！「${past.term}」${past.note ? '＝' + past.note : ''}（${new Date(past.createdAt).toLocaleDateString('ja-JP')} 記録・${past.lookups || 1}回目）記録すると再出題に戻します。`;
+  box.textContent = t('warn', past.term, past.note, new Date(past.createdAt).toLocaleDateString(locale()), past.lookups || 1);
 }
 $('term').oninput = showWarn;
 
@@ -317,7 +399,7 @@ function renderQuiz() {
   const box = $('quiz');
   const qs = quizItems();
   box.innerHTML = '';
-  if (!qs.length) { box.innerHTML = '<div class="empty">今日出題できる記録はありません</div>'; return; }
+  if (!qs.length) { box.innerHTML = `<div class="empty">${t('noQuiz')}</div>`; return; }
   if (qIndex >= qs.length) qIndex = 0;
   const item = qs[qIndex];
 
@@ -326,7 +408,7 @@ function renderQuiz() {
   pos.textContent = `${qIndex + 1} / ${qs.length}`;
   const note = document.createElement('div');
   note.className = 'q-note';
-  note.textContent = item.note || '（メモなし）';
+  note.textContent = item.note || t('quizNoNote');
   box.append(pos, note);
 
   const btns = document.createElement('div');
@@ -334,7 +416,7 @@ function renderQuiz() {
   const btn = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; btns.append(b); };
 
   if (!revealed) {
-    btn('答えを見る', '', () => { revealed = true; renderQuiz(); });
+    btn(t('reveal'), '', () => { revealed = true; renderQuiz(); });
   } else {
     const term = document.createElement('div');
     term.className = 'q-term';
@@ -347,16 +429,33 @@ function renderQuiz() {
       save(items); revealed = false; render();
     };
     const nextDays = INTERVALS[(item.stage || 0) + 1];
-    btn(nextDays ? `覚えてた（${nextDays}日後）` : '覚えてた（卒業）', '', () => answer(true));
-    btn(`忘れてた（${INTERVALS[0]}日後）`, 'sub', () => answer(false));
+    btn(nextDays ? t('knew', nextDays) : t('graduate'), '', () => answer(true));
+    btn(t('forgot', INTERVALS[0]), 'sub', () => answer(false));
   }
   box.append(btns);
 }
 
+$('langBtn').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); };
+applyLang();
 render();
 
-// オフライン対応（https か localhost で開いたときだけ有効）
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+// オフライン対応と更新のお知らせ（https か localhost で開いたときだけ有効）
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const showUpdate = () => { if (reg.waiting && navigator.serviceWorker.controller) $('updateBar').hidden = false; };
+    showUpdate();
+    reg.onupdatefound = () => {
+      const sw = reg.installing;
+      sw.onstatechange = () => { if (sw.state === 'installed') showUpdate(); };
+    };
+    $('updateBtn').onclick = () => reg.waiting && reg.waiting.postMessage('update');
+    // アプリに戻ってきたときにも更新を確認（スマホは閉じずに裏に残ることが多いため）
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
+  });
+  // 新しい版に切り替わったら再読み込み
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
 </script>
 </body>
 </html>
