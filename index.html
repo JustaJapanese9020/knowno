@@ -142,6 +142,7 @@ const TEXT = {
     warn: (w, n, d, c) => `前に調べたよ！「${w}」${n ? '＝' + n : ''}（${d} 記録・${c}回目）記録すると再出題に戻します。`,
     noQuiz: '今日出題できる記録はありません', quizNoNote: '（メモなし）',
     reveal: '答えを見る',
+    copied: '。言葉をコピーしたので、Google翻訳に入っていなければ貼り付けてください',
     knew: d => `覚えてた（${d}日後）`, graduate: '覚えてた（卒業）', forgot: d => `忘れてた（${d}日後）`,
   },
   en: {
@@ -174,6 +175,7 @@ const TEXT = {
     warn: (w, n, d, c) => `You looked this up before! "${w}"${n ? ' = ' + n : ''} (saved ${d}, lookup #${c}). Saving puts it back into review.`,
     noQuiz: 'Nothing to review today', quizNoNote: '(no note)',
     reveal: 'Show answer',
+    copied: '. The word was copied — paste it into Google Translate if it is not filled in',
     knew: d => `I knew it (in ${d} days)`, graduate: 'I knew it (graduate)', forgot: d => `I forgot (in ${d} day)`,
   },
 };
@@ -292,13 +294,15 @@ $('lookup').onclick = () => {
   if (hit && !$('note').value.trim()) $('note').value = shortMeaning(hit.meaning);
   if (useGoogle) {
     const tl = lang === 'en' || /[\u3040-\u30ff\u4e00-\u9fff]/.test(term) ? 'en' : 'ja'; // 英語画面なら英語へ。日本語画面では日本語→英語、それ以外→日本語
+    // スマホでGoogle翻訳アプリが開くと言葉が引き継がれないことがあるので、先にコピーしておく
+    if (navigator.clipboard) navigator.clipboard.writeText(term).catch(() => {});
     window.open(`https://translate.google.com/?sl=auto&tl=${tl}&text=${encodeURIComponent(term)}&op=translate`, '_blank');
   }
   const isNew = record(term, $('note').value.trim(), true);
   save(items);
   $('form').reset();
   showWarn();
-  $('lookupMsg').textContent = (!online && mode !== 'dict' ? t('offline') : '') + (isNew ? t('recorded') : t('reRecorded')) + (hit ? '' : t('addLater'));
+  $('lookupMsg').textContent = (!online && mode !== 'dict' ? t('offline') : '') + (isNew ? t('recorded') : t('reRecorded')) + (hit ? '' : t('addLater')) + (useGoogle ? t('copied') : '');
   $('term').focus();
   render();
 };
