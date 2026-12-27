@@ -14,6 +14,15 @@
   body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; color: #222; }
   h1 { margin: 0; }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .langs { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+  .langs button { padding: 4px 10px; font-size: 14px; background: #f3f4f6; color: #555; }
+  .langs button.on { background: #2563eb; color: #fff; }
+  .inputwrap { position: relative; }
+  .inputwrap input { width: 100%; box-sizing: border-box; padding-right: 40px; }
+  .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border-radius: 50%; background: #e5e7eb; color: #555; font-size: 18px; line-height: 32px; }
+  .mk { color: #9ca3af; font-size: 12px; }
+  .dict b { color: #065f46; }
+  .duebar { width: 100%; margin-top: 12px; text-align: left; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
   form { display: grid; gap: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
   input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
   button { padding: 8px 12px; font-size: 15px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
@@ -54,10 +63,15 @@
 </style>
 </head>
 <body>
-<header class="top"><h1>knowno</h1><button id="langBtn" type="button" class="sub"></button></header>
+<header class="top"><h1>knowno</h1>
+  <div class="langs" title="表示言語 / Display language">🌐 <button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button></div>
+</header>
 
 <form id="form">
-  <input id="term" type="text" data-ph="term" required autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="inputwrap">
+    <input id="term" type="text" data-ph="term" required autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="clearBtn" type="button" class="clear" aria-label="clear" hidden>×</button>
+  </div>
   <ul id="suggest" class="suggest" hidden></ul>
   <div id="warn" class="warn" hidden></div>
   <input id="note" type="text" data-ph="note">
@@ -69,6 +83,8 @@
   </div>
   <div id="dictResult" class="dict" hidden></div>
 </form>
+
+<button id="dueBar" type="button" class="duebar" hidden></button>
 
 <details>
   <summary data-t="bulkTitle"></summary>
@@ -87,7 +103,7 @@
   <div id="bulkMsg" class="meta"></div>
 </details>
 
-<div class="quiz">
+<div class="quiz" id="quizCard">
   <h2 data-t="quizTitle"></h2>
   <div id="quiz"></div>
 </div>
@@ -117,7 +133,10 @@ const LANG_KEY = 'knowno.lang';
 let lang = localStorage.getItem(LANG_KEY) || (navigator.language.startsWith('ja') ? 'ja' : 'en');
 const TEXT = {
   ja: {
-    langBtn: 'English',
+    preparing: '辞書を準備中…（初回のみ少し時間がかかります）',
+    due: n => `今日の出題 ${n}件 ▶`,
+    nextTomorrow: n => `明日 ${n}件 出題予定です`,
+    nextOn: (d, n) => `次の出題は ${d}（${n}件）です`,
     term: '単語・表現', note: '意味・メモ（任意）', hinted: 'ヒントが必要だった',
     lookup: '調べる', recordOnly: '記録だけ',
     bulkTitle: 'まとめて記録・バックアップ',
@@ -149,7 +168,10 @@ const TEXT = {
     knew: d => `覚えてた（${d}日後）`, graduate: '覚えてた（卒業）', forgot: d => `忘れてた（${d}日後）`,
   },
   en: {
-    langBtn: '日本語',
+    preparing: 'Preparing the dictionary… (first time only)',
+    due: n => `${n} to review today ▶`,
+    nextTomorrow: n => `${n} to review tomorrow`,
+    nextOn: (d, n) => `Next review: ${d} (${n})`,
     term: 'Word or phrase', note: 'Meaning / note (optional)', hinted: 'I needed a hint',
     lookup: 'Look up', recordOnly: 'Save only',
     bulkTitle: 'Bulk add & backup',
@@ -190,7 +212,7 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   setFooter();
   document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = t(el.dataset.ph));
-  $('langBtn').textContent = t('langBtn');
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
 }
 
 function render() {
@@ -246,11 +268,13 @@ $('form').onsubmit = e => {
   save(items);
   e.target.reset();
   $('suggest').hidden = true;
+  $('clearBtn').hidden = true;
   showWarn();
   $('term').focus();
   render();
 };
 $('onlyHinted').onchange = render;
+$('dueBar').onclick = () => $('quizCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 // 内蔵辞書: 初回だけ読み込んで「小文字の見出し語 → 意味」の表を作る
 let dict = null, dictKeys = null;
@@ -327,6 +351,16 @@ function showSuggest() {
   if (!v.trim()) { box.hidden = true; return; }
   if (isJa(v)) {
     loadJm(); // 初回だけ和英辞書を読み込む（読み込み後にもう一度呼ばれる）
+    if (!jmMap && jmState !== 'none') {
+      // 読み込み中・準備中は「準備中…」を出す。準備（索引づくり）は表示が出てから行う
+      const li = document.createElement('li');
+      li.className = 'meta';
+      li.textContent = t('preparing');
+      box.append(li);
+      box.hidden = false;
+      if (jmState === 'ready') setTimeout(() => { if (!ensureJm()) jmState = 'none'; showSuggest(); }, 30);
+      return;
+    }
     const jm = jmSearch(v);
     if (jm.length) { box.hidden = false; jm.forEach(e => box.append(jmItem(e))); return; }
   }
@@ -443,18 +477,37 @@ $('lookup').onclick = () => {
   }
   const hit = isJa(term) ? null : lookupDict(term);
   const note = $('note').value.trim() || (hit ? shortMeaning(hit.meaning) : '');
-  saveLookup(term, note, hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : t('notFound'), !!hit);
+  saveLookup(term, note, hit ? box => renderMeaning(box, hit) : t('notFound'), !!hit);
 };
 
 // 調べた語を記録して、辞書の内容を表示する
-function saveLookup(term, note, boxText, found) {
+// 英和の意味を表示: 記号（《自》〈人が〉【発音】(…に)）は薄く小さく、『』の主な訳は太字に
+function renderMeaning(box, hit) {
+  box.textContent = '';
+  const head = document.createElement('b');
+  head.textContent = `📖 ${hit.word}`;
+  box.append(head);
+  for (const sense of hit.meaning.split(' / ')) {
+    const line = document.createElement('div');
+    for (const part of sense.split(/(《[^》]*》|【[^】]*】|〈[^〉]*〉|\([^)]*\)|『[^』]*』)/)) {
+      if (!part) continue;
+      if (part.startsWith('『')) { const b = document.createElement('b'); b.textContent = part.slice(1, -1); line.append(b); }
+      else if (/^[《【〈(]/.test(part)) { const m = document.createElement('span'); m.className = 'mk'; m.textContent = part; line.append(m); }
+      else line.append(part);
+    }
+    box.append(line);
+  }
+}
+
+function saveLookup(term, note, show, found) {
   const isNew = record(term, note, true);
   save(items);
   $('form').reset();
   $('suggest').hidden = true;
   showWarn();
   $('dictResult').hidden = false;
-  $('dictResult').textContent = boxText;
+  if (typeof show === 'function') show($('dictResult')); else $('dictResult').textContent = show;
+  $('clearBtn').hidden = true;
   $('lookupMsg').textContent = (isNew ? t('recorded') : t('reRecorded')) + (found ? '' : t('addLater'));
   $('term').focus();
   render();
@@ -526,7 +579,8 @@ $('importFile').onchange = async e => {
 };
 
 // 重複警告: 表記ゆれ（大文字小文字・空白）を無視して過去の記録を探す
-const norm = t => t.trim().toLowerCase().replace(/\s+/g, ' ');
+// 表記ゆれ（大文字小文字・空白）と、動詞の先頭の「to 」を無視する（to eat と eat を同じ語とみなす）
+const norm = v => v.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^to (?=\S)/, '');
 const findPast = term => items.find(i => norm(i.term) === norm(term));
 
 function showWarn() {
@@ -536,7 +590,13 @@ function showWarn() {
   if (!past) return;
   box.textContent = t('warn', past.term, past.note, new Date(past.createdAt).toLocaleDateString(locale()), past.lookups || 1);
 }
-$('term').oninput = () => { showWarn(); showSuggest(); };
+$('term').oninput = () => { showWarn(); showSuggest(); $('clearBtn').hidden = !$('term').value; };
+$('clearBtn').onclick = () => {
+  $('term').value = '';
+  ['suggest', 'warn', 'dictResult', 'clearBtn'].forEach(id => $(id).hidden = true);
+  $('lookupMsg').textContent = '';
+  $('term').focus();
+};
 
 // 出題間隔（忘却曲線）: 覚えてたら 1→3→7→14→30日後 と延ばし、最後まで覚えてたら卒業
 const INTERVALS = [1, 3, 7, 14, 30];
@@ -553,11 +613,31 @@ const dueOf = i => i.dueAt ? new Date(i.dueAt) : new Date(new Date(i.lastAt || i
 let qIndex = 0, revealed = false;
 const quizItems = () => items.filter(i => i.hinted && dueOf(i) <= today0());
 
+// 次回の出題予告: 明日の件数、なければ次に出題がある日とその件数
+function nextPreview() {
+  const later = items.filter(i => i.hinted && dueOf(i) > today0());
+  if (!later.length) return '';
+  const tomorrow = later.filter(i => dueOf(i) < addDays(2)).length; // 明日中に期限が来るもの
+  if (tomorrow) return t('nextTomorrow', tomorrow);
+  const first = new Date(Math.min(...later.map(i => dueOf(i))));
+  first.setHours(0, 0, 0, 0);
+  const n = later.filter(i => { const d = dueOf(i); d.setHours(0, 0, 0, 0); return +d === +first; }).length;
+  return t('nextOn', first.toLocaleDateString(locale()), n);
+}
+
 function renderQuiz() {
   const box = $('quiz');
   const qs = quizItems();
   box.innerHTML = '';
-  if (!qs.length) { box.innerHTML = `<div class="empty">${t('noQuiz')}</div>`; return; }
+  $('dueBar').hidden = !qs.length;
+  $('dueBar').textContent = t('due', qs.length);
+  if (!qs.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = t('noQuiz') + (nextPreview() ? ' — ' + nextPreview() : '');
+    box.append(empty);
+    return;
+  }
   if (qIndex >= qs.length) qIndex = 0;
   const item = qs[qIndex];
 
@@ -593,7 +673,7 @@ function renderQuiz() {
   box.append(btns);
 }
 
-$('langBtn').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); };
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); });
 applyLang();
 render();
 
