@@ -64,11 +64,6 @@
     <button type="submit" class="sub" data-t="recordOnly"></button>
     <span id="lookupMsg" class="meta"></span>
   </div>
-  <div class="row meta"><span data-t="mode"></span>
-    <label><input type="radio" name="mode" value="auto"> <span data-t="modeAuto"></span></label>
-    <label><input type="radio" name="mode" value="dict"> <span data-t="modeDict"></span></label>
-    <label><input type="radio" name="mode" value="google"> <span data-t="modeGoogle"></span></label>
-  </div>
   <div id="dictResult" class="dict" hidden></div>
 </form>
 
@@ -122,7 +117,6 @@ const TEXT = {
     langBtn: 'English',
     term: '単語・表現', note: '意味・メモ（任意）', hinted: 'ヒントが必要だった',
     lookup: '調べる', recordOnly: '記録だけ',
-    mode: '調べ方：', modeAuto: '自動（両方）', modeDict: '内蔵辞書', modeGoogle: 'Google翻訳',
     bulkTitle: 'まとめて記録・バックアップ',
     bulkHelp: '1行に1つ「単語 = 意味」（タブ区切りも可）。スプレッドシートからのコピペもOK。',
     bulk: 'apple = りんご\ntake off = 離陸する',
@@ -138,8 +132,8 @@ const TEXT = {
     editTitle: 'タップで意味を編集', editPrompt: w => `「${w}」の意味・メモ`,
     flagOn: 'ヒントあり', flagOff: 'ヒントなし',
     del: '削除', delConfirm: w => `「${w}」を削除しますか？`,
-    notFound: '内蔵辞書に見つかりませんでした（英単語のみ対応）',
-    offline: 'オフラインのため内蔵辞書で調べました。',
+    notFound: '内蔵辞書に見つかりませんでした',
+    pickOne: '下の候補から英単語を選んでください（タップで記録）',
     recorded: '記録しました', reRecorded: '調べ直しとして記録しました', addLater: '（意味は履歴をタップして追記）',
     bulkDone: (a, b) => `新規 ${a}件・調べ直し ${b}件を記録しました`,
     badBackup: 'knownoのバックアップファイルではありません',
@@ -148,14 +142,12 @@ const TEXT = {
     warn: (w, n, d, c) => `前に調べたよ！「${w}」${n ? '＝' + n : ''}（${d} 記録・${c}回目）記録すると再出題に戻します。`,
     noQuiz: '今日出題できる記録はありません', quizNoNote: '（メモなし）',
     reveal: '答えを見る',
-    copied: '。言葉をコピーしたので、Google翻訳に入っていなければ貼り付けてください',
     knew: d => `覚えてた（${d}日後）`, graduate: '覚えてた（卒業）', forgot: d => `忘れてた（${d}日後）`,
   },
   en: {
     langBtn: '日本語',
     term: 'Word or phrase', note: 'Meaning / note (optional)', hinted: 'I needed a hint',
     lookup: 'Look up', recordOnly: 'Save only',
-    mode: 'Look up with: ', modeAuto: 'Auto (both)', modeDict: 'Built-in dictionary', modeGoogle: 'Google Translate',
     bulkTitle: 'Bulk add & backup',
     bulkHelp: 'One "word = meaning" per line (tabs also work). You can paste from a spreadsheet.',
     bulk: 'apple = りんご\ntake off = 離陸する',
@@ -171,8 +163,8 @@ const TEXT = {
     editTitle: 'Tap to edit the meaning', editPrompt: w => `Meaning / note for "${w}"`,
     flagOn: 'Hinted', flagOff: 'No hint',
     del: 'Delete', delConfirm: w => `Delete "${w}"?`,
-    notFound: 'Not found in the built-in dictionary (English words only)',
-    offline: 'Offline, so the built-in dictionary was used. ',
+    notFound: 'Not found in the built-in dictionary',
+    pickOne: 'Pick the English word below (tap to save)',
     recorded: 'Saved', reRecorded: 'Saved as a repeat lookup', addLater: ' (tap it in the history to add the meaning)',
     bulkDone: (a, b) => `Saved ${a} new, ${b} repeat lookups`,
     badBackup: 'This is not a knowno backup file',
@@ -181,7 +173,6 @@ const TEXT = {
     warn: (w, n, d, c) => `You looked this up before! "${w}"${n ? ' = ' + n : ''} (saved ${d}, lookup #${c}). Saving puts it back into review.`,
     noQuiz: 'Nothing to review today', quizNoNote: '(no note)',
     reveal: 'Show answer',
-    copied: '. The word was copied — paste it into Google Translate if it is not filled in',
     knew: d => `I knew it (in ${d} days)`, graduate: 'I knew it (graduate)', forgot: d => `I forgot (in ${d} day)`,
   },
 };
@@ -276,6 +267,41 @@ function lookupDict(term) {
   for (const t of tries) if (dict.has(t)) return dict.get(t);
   return null;
 }
+// 日本語かどうか
+const isJa = v => /[\u3040-\u30ff\u3400-\u9fff]/.test(v);
+// ひらがな→カタカナにそろえる（「りんご」と「リンゴ」を同じとみなす）
+const kata = v => v.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+// 意味の文から記号・品詞・補足を除いて、言葉ごとに分ける
+const senses = m => m.replace(/《[^》]*》|【[^】]*】|〈[^〉]*〉|\([^)]*\)|（[^）]*）/g, '').replace(/[『』]/g, '').split(/\s*[\/;,、，；]\s*/).map(x => x.trim()).filter(Boolean);
+let revIndex = null;
+// 逆引き: 日本語に合う英単語を最大8件。主な意味と一致 → 意味と一致 → 先頭一致 → 含む の順
+function reverseDict(term, limit = 8) {
+  const q = kata(term.trim());
+  if (!q || !ensureDict()) return [];
+  if (!revIndex) {
+    revIndex = [];
+    const seen = new Set();
+    for (const hit of dict.values()) {
+      if (seen.has(hit)) continue;
+      seen.add(hit);
+      // 『』で囲まれた語は辞書が「主な意味」として強調しているもの
+      const emph = (hit.meaning.match(/『[^』]*』/g) || []).map(x => kata(x.slice(1, -1)));
+      revIndex.push({ hit, text: kata(hit.meaning), parts: senses(hit.meaning).map(kata), emph });
+    }
+  }
+  const scored = [];
+  for (const e of revIndex) {
+    if (!e.text.includes(q)) continue;
+    const exact = e.parts.indexOf(q);
+    const score = e.emph.includes(q) ? 0 : exact >= 0 ? 1 : e.parts.some(x => x.startsWith(q)) ? 2 : 3;
+    // 同順位なら、その意味が前のほうに書かれている語 → 短い語 を優先
+    const pos = exact >= 0 ? exact : e.parts.findIndex(x => x.includes(q));
+    scored.push([score, pos < 0 ? 99 : pos, e.hit.word.length, e.hit]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  return scored.slice(0, limit).map(x => x[3]);
+}
+
 // 入力中の候補: 入力で始まる見出し語を最大8件（例: take → take, take off, take over ...）
 function suggestDict(term, limit = 8) {
   const k = term.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -288,7 +314,8 @@ function suggestDict(term, limit = 8) {
 }
 function showSuggest() {
   const box = $('suggest');
-  const list = suggestDict($('term').value);
+  const v = $('term').value;
+  const list = v.trim() ? (isJa(v) ? reverseDict(v) : suggestDict(v)) : [];
   box.innerHTML = '';
   box.hidden = !list.length;
   for (const hit of list) {
@@ -309,41 +336,28 @@ function showSuggest() {
 // 意味欄用の短い要約: 発音記号・強調記号を除き、最初の2つの意味まで
 const shortMeaning = m => m.replace(/【[^】]*】/g, '').replace(/[『』]/g, '').split(' / ').slice(0, 2).join(' / ').slice(0, 80);
 
-// 調べ方の設定（自動 / 内蔵辞書 / Google翻訳）を保存
-const MODE_KEY = 'knowno.lookupMode';
-const getMode = () => localStorage.getItem(MODE_KEY) || 'dict';
-// defaultChecked にしておくと、記録後のフォームリセットでも選択が消えない
-const markMode = v => document.querySelectorAll('input[name=mode]').forEach(el => el.defaultChecked = el.checked = el.value === v);
-markMode(getMode());
-document.querySelectorAll('input[name=mode]').forEach(el => el.onchange = () => { localStorage.setItem(MODE_KEY, el.value); markMode(el.value); });
-
-// 調べる: オンラインならGoogle翻訳を開き、同時に記録（調べた＝わからなかったので「ヒントあり」）
+// 調べる: 内蔵辞書で引いて記録（調べた＝わからなかったので「ヒントあり」）
+// 日本語を入れたときは英語の候補を出し、選んだ英単語を記録する（出題は「日本語→英語を思い出す」形になる）
 $('lookup').onclick = () => {
   const term = $('term').value.trim();
   if (!term) { $('term').focus(); return; }
-  const online = navigator.onLine;
-  const mode = getMode();
-  // Google翻訳を使うか（オフラインなら内蔵辞書に切り替え）・内蔵辞書を使うか
-  const useGoogle = online && mode !== 'dict';
-  const useDict = mode !== 'google' || !online;
-  // 内蔵辞書（英和）で引く。見つかれば意味欄が空のときだけ要約を自動で入れる
-  const hit = useDict ? lookupDict(term) : null;
   const box = $('dictResult');
-  box.hidden = !useDict || (useGoogle && !hit);
+  if (isJa(term) && reverseDict(term).length) {
+    showSuggest();
+    box.hidden = true;
+    $('lookupMsg').textContent = t('pickOne');
+    return;
+  }
+  const hit = isJa(term) ? null : lookupDict(term);
+  box.hidden = false;
   box.textContent = hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : t('notFound');
   if (hit && !$('note').value.trim()) $('note').value = shortMeaning(hit.meaning);
-  if (useGoogle) {
-    const tl = lang === 'en' || /[\u3040-\u30ff\u4e00-\u9fff]/.test(term) ? 'en' : 'ja'; // 英語画面なら英語へ。日本語画面では日本語→英語、それ以外→日本語
-    // スマホでGoogle翻訳アプリが開くと言葉が引き継がれないことがあるので、先にコピーしておく
-    if (navigator.clipboard) navigator.clipboard.writeText(term).catch(() => {});
-    window.open(`https://translate.google.com/?sl=auto&tl=${tl}&text=${encodeURIComponent(term)}&op=translate`, '_blank');
-  }
   const isNew = record(term, $('note').value.trim(), true);
   save(items);
   $('form').reset();
   $('suggest').hidden = true;
   showWarn();
-  $('lookupMsg').textContent = (!online && mode !== 'dict' ? t('offline') : '') + (isNew ? t('recorded') : t('reRecorded')) + (hit ? '' : t('addLater')) + (useGoogle ? t('copied') : '');
+  $('lookupMsg').textContent = (isNew ? t('recorded') : t('reRecorded')) + (hit ? '' : t('addLater'));
   $('term').focus();
   render();
 };
