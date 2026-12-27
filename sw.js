@@ -1,15 +1,16 @@
 // オフライン用: 版ごとにアプリのファイルを保存して返す。
-// 更新するときは VERSION を上げる → 新しい版が裏で準備され、画面に「更新する」が出る
-const VERSION = 'v2';
+// 更新するときは VERSION を上げる → 新しい版が裏で準備され、すぐ切り替わり、画面に「更新する」が出る
+const VERSION = 'v3';
 const CACHE = 'knowno-' + VERSION;
 const FILES = ['./', './index.html', './manifest.json', './dict/ejdict.js', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   // ブラウザのキャッシュを通さず最新を取得して保存
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
+  // 待機させずにすぐ有効にする（iPhoneでは待機中の版への切り替えが不安定なため）
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
-// 画面の「更新する」ボタンから呼ばれたら、新しい版に切り替える
+// 古い版の画面の「更新する」ボタン用（互換のため残す）
 self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {

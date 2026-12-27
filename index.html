@@ -441,20 +441,14 @@ render();
 
 // オフライン対応と更新のお知らせ（https か localhost で開いたときだけ有効）
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // 新しい版は裏で準備ができ次第すぐ有効になる。初回インストール時以外はお知らせを出し、タップで読み込み直す
+  const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const showUpdate = () => { if (reg.waiting && navigator.serviceWorker.controller) $('updateBar').hidden = false; };
-    showUpdate();
-    reg.onupdatefound = () => {
-      const sw = reg.installing;
-      sw.onstatechange = () => { if (sw.state === 'installed') showUpdate(); };
-    };
-    $('updateBtn').onclick = () => reg.waiting && reg.waiting.postMessage('update');
     // アプリに戻ってきたときにも更新を確認（スマホは閉じずに裏に残ることが多いため）
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
   });
-  // 新しい版に切り替わったら再読み込み
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) $('updateBar').hidden = false; });
+  $('updateBtn').onclick = () => location.reload();
 }
 </script>
 </body>
