@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>knowno</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="knowno">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; color: #222; }
+  h1 { margin: 0 0 16px; }
+  form { display: grid; gap: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+  input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+  button { padding: 8px 12px; font-size: 15px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+  .filters { margin: 16px 0 8px; display: flex; gap: 12px; align-items: center; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .main { flex: 1; cursor: pointer; }
+  .todo { color: #dc2626; }
+  .term { font-weight: 600; }
+  .meta { font-size: 12px; color: #777; }
+  .flag { background: #f3f4f6; color: #555; }
+  .flag.on { background: #f59e0b; color: #fff; }
+  .del { background: none; color: #999; }
+  .empty { color: #999; padding: 16px 0; }
+  .quiz { margin-top: 16px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+  .quiz h2 { margin: 0 0 8px; font-size: 16px; }
+  .q-note { font-size: 18px; margin: 8px 0; }
+  .q-term { font-size: 22px; font-weight: 700; margin: 8px 0; }
+  .q-btns { display: flex; gap: 8px; }
+  .sub { background: #f3f4f6; color: #333; }
+  details { margin-top: 12px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .dict { padding: 8px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; font-size: 14px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
+  footer { margin-top: 24px; font-size: 12px; color: #999; }
+  .warn { padding: 8px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>knowno</h1>
+
+<form id="form">
+  <input id="term" type="text" placeholder="単語・表現" required>
+  <div id="warn" class="warn" hidden></div>
+  <input id="note" type="text" placeholder="意味・メモ（任意）">
+  <label><input id="hinted" type="checkbox"> ヒントが必要だった</label>
+  <div class="row">
+    <button id="lookup" type="button">調べる</button>
+    <button type="submit" class="sub">記録だけ</button>
+    <span id="lookupMsg" class="meta"></span>
+  </div>
+  <div class="row meta">調べ方：
+    <label><input type="radio" name="mode" value="auto"> 自動（両方）</label>
+    <label><input type="radio" name="mode" value="dict"> 内蔵辞書</label>
+    <label><input type="radio" name="mode" value="google"> Google翻訳</label>
+  </div>
+  <div id="dictResult" class="dict" hidden></div>
+</form>
+
+<details>
+  <summary>まとめて記録・バックアップ</summary>
+  <p class="meta">1行に1つ「単語 = 意味」（タブ区切りも可）。スプレッドシートからのコピペもOK。</p>
+  <textarea id="bulk" placeholder="apple = りんご&#10;take off = 離陸する"></textarea>
+  <div class="row">
+    <label><input id="bulkHinted" type="checkbox" checked> ヒントありとして記録</label>
+    <button id="bulkAdd" type="button">まとめて記録</button>
+  </div>
+  <div class="row">
+    <button id="exportJson" type="button" class="sub">バックアップを保存（JSON）</button>
+    <button id="importJson" type="button" class="sub">バックアップから復元</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <button id="exportCsv" type="button" class="sub">Anki用CSVを保存</button>
+  </div>
+  <div id="bulkMsg" class="meta"></div>
+</details>
+
+<div class="quiz">
+  <h2>出題（ヒントあり・前日以前の記録）</h2>
+  <div id="quiz"></div>
+</div>
+
+<div class="filters">
+  <label><input id="onlyHinted" type="checkbox"> ヒントありのみ表示</label>
+  <span id="count" class="meta"></span>
+</div>
+
+<ul id="list"></ul>
+
+<footer>内蔵辞書：EJDict-hand（CC0 / パブリックドメイン）</footer>
+
+<script src="dict/ejdict.js"></script>
+<script>
+const KEY = 'knowno.items';
+const load = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+const save = items => localStorage.setItem(KEY, JSON.stringify(items));
+let items = load();
+
+const $ = id => document.getElementById(id);
+
+function render() {
+  const shown = $('onlyHinted').checked ? items.filter(i => i.hinted) : items;
+  $('count').textContent = `${shown.length}件 / ヒントあり ${items.filter(i => i.hinted).length}件`;
+  const list = $('list');
+  list.innerHTML = '';
+  if (!shown.length) list.innerHTML = '<li class="empty">まだ記録がありません</li>';
+  for (const item of shown) {
+    const li = document.createElement('li');
+    const main = document.createElement('div');
+    main.className = 'main';
+    const term = document.createElement('div');
+    term.className = 'term';
+    term.textContent = item.term;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    if (!item.note) { const t = document.createElement('span'); t.className = 'todo'; t.textContent = '意味が未入力（タップで入力）・'; meta.append(t); }
+    meta.append([item.note, new Date(item.createdAt).toLocaleString('ja-JP'), item.lookups > 1 && `${item.lookups}回調べた`, item.hinted && `次回 ${dueOf(item).toLocaleDateString('ja-JP')}`].filter(Boolean).join(' ・ '));
+    main.append(term, meta);
+    main.title = 'タップで意味を編集';
+    main.onclick = () => {
+      const v = prompt(`「${item.term}」の意味・メモ`, item.note || '');
+      if (v === null) return;
+      item.note = v.trim(); save(items); render();
+    };
+
+    const flag = document.createElement('button');
+    flag.className = 'flag' + (item.hinted ? ' on' : '');
+    flag.textContent = item.hinted ? 'ヒントあり' : 'ヒントなし';
+    flag.onclick = () => { item.hinted = !item.hinted; if (item.hinted) schedule(item, 0); save(items); render(); };
+
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '✕';
+    del.title = '削除';
+    del.onclick = () => {
+      if (!confirm(`「${item.term}」を削除しますか？`)) return;
+      items = items.filter(i => i.id !== item.id); save(items); render();
+    };
+
+    li.append(main, flag, del);
+    list.append(li);
+  }
+  renderQuiz();
+}
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const term = $('term').value.trim();
+  if (!term) return;
+  record(term, $('note').value.trim(), $('hinted').checked);
+  save(items);
+  e.target.reset();
+  showWarn();
+  $('term').focus();
+  render();
+};
+$('onlyHinted').onchange = render;
+
+// 内蔵辞書: 初回だけ読み込んで「小文字の見出し語 → 意味」の表を作る
+let dict = null;
+function lookupDict(term) {
+  if (!window.EJDICT) return null;
+  if (!dict) {
+    dict = new Map();
+    for (const line of window.EJDICT.split('\n')) {
+      const [heads, meaning] = line.split('\t');
+      for (const w of heads.split(',')) {
+        const k = w.trim().toLowerCase();
+        if (k && !dict.has(k)) dict.set(k, { word: w.trim(), meaning });
+      }
+    }
+  }
+  const k = term.trim().toLowerCase().replace(/\s+/g, ' ');
+  // 見つからなければ簡単な語形変化（複数形・過去形・ing形）を外して再検索
+  const tries = [k, k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, ''), k.replace(/ied$/, 'y'), k.replace(/ed$/, ''), k.replace(/d$/, ''), k.replace(/ing$/, ''), k.replace(/ing$/, 'e')];
+  for (const t of tries) if (dict.has(t)) return dict.get(t);
+  return null;
+}
+// 意味欄用の短い要約: 発音記号・強調記号を除き、最初の2つの意味まで
+const shortMeaning = m => m.replace(/【[^】]*】/g, '').replace(/[『』]/g, '').split(' / ').slice(0, 2).join(' / ').slice(0, 80);
+
+// 調べ方の設定（自動 / 内蔵辞書 / Google翻訳）を保存
+const MODE_KEY = 'knowno.lookupMode';
+const getMode = () => localStorage.getItem(MODE_KEY) || 'auto';
+// defaultChecked にしておくと、記録後のフォームリセットでも選択が消えない
+const markMode = v => document.querySelectorAll('input[name=mode]').forEach(el => el.defaultChecked = el.checked = el.value === v);
+markMode(getMode());
+document.querySelectorAll('input[name=mode]').forEach(el => el.onchange = () => { localStorage.setItem(MODE_KEY, el.value); markMode(el.value); });
+
+// 調べる: オンラインならGoogle翻訳を開き、同時に記録（調べた＝わからなかったので「ヒントあり」）
+$('lookup').onclick = () => {
+  const term = $('term').value.trim();
+  if (!term) { $('term').focus(); return; }
+  const online = navigator.onLine;
+  const mode = getMode();
+  // Google翻訳を使うか（オフラインなら内蔵辞書に切り替え）・内蔵辞書を使うか
+  const useGoogle = online && mode !== 'dict';
+  const useDict = mode !== 'google' || !online;
+  // 内蔵辞書（英和）で引く。見つかれば意味欄が空のときだけ要約を自動で入れる
+  const hit = useDict ? lookupDict(term) : null;
+  const box = $('dictResult');
+  box.hidden = !useDict || (useGoogle && !hit);
+  box.textContent = hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : '内蔵辞書に見つかりませんでした（英単語のみ対応）';
+  if (hit && !$('note').value.trim()) $('note').value = shortMeaning(hit.meaning);
+  if (useGoogle) {
+    const tl = /[\u3040-\u30ff\u4e00-\u9fff]/.test(term) ? 'en' : 'ja'; // 日本語なら英語へ、それ以外は日本語へ
+    window.open(`https://translate.google.com/?sl=auto&tl=${tl}&text=${encodeURIComponent(term)}&op=translate`, '_blank');
+  }
+  const isNew = record(term, $('note').value.trim(), true);
+  save(items);
+  $('form').reset();
+  showWarn();
+  $('lookupMsg').textContent = (!online && mode !== 'dict' ? 'オフラインのため内蔵辞書で調べました。' : '') + (isNew ? '記録しました' : '調べ直しとして記録しました') + (hit ? '' : '（意味は履歴をタップして追記）');
+  $('term').focus();
+  render();
+};
+
+// 1件記録（同じ語があれば調べ直しとして更新）。新規ならtrueを返す
+function record(term, note, hinted) {
+  const now = new Date().toISOString();
+  const past = findPast(term);
+  if (past) {
+    // 調べ直し: 新規にせず過去の記録を更新し、再出題の対象に戻す
+    past.lookups = (past.lookups || 1) + 1;
+    past.lastAt = now;
+    past.hinted = true;
+    schedule(past, 0); // 忘れていたので間隔を最初に戻す
+    if (note) past.note = note;
+    items = [past, ...items.filter(i => i !== past)];
+    return false;
+  }
+  const item = { id: crypto.randomUUID(), term, note, hinted, createdAt: now, lookups: 1 };
+  schedule(item, 0);
+  items.unshift(item);
+  return true;
+}
+
+// まとめて記録
+$('bulkAdd').onclick = () => {
+  let added = 0, again = 0;
+  for (const line of $('bulk').value.split('\n')) {
+    const [term, ...rest] = line.split(/\t|=/);
+    if (!term || !term.trim()) continue;
+    record(term.trim(), rest.join('=').trim(), $('bulkHinted').checked) ? added++ : again++;
+  }
+  save(items);
+  $('bulk').value = '';
+  $('bulkMsg').textContent = `新規 ${added}件・調べ直し ${again}件を記録しました`;
+  render();
+};
+
+// バックアップ・エクスポート
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+$('exportJson').onclick = () => download(`knowno-${stamp()}.json`, JSON.stringify(items, null, 2), 'application/json');
+$('exportCsv').onclick = () => {
+  const q = v => `"${String(v || '').replace(/"/g, '""')}"`;
+  download(`knowno-anki-${stamp()}.csv`, items.map(i => `${q(i.term)},${q(i.note)}`).join('\n'), 'text/csv');
+};
+$('importJson').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (!Array.isArray(data) || !data.every(i => i && i.id && i.term)) { alert('knownoのバックアップファイルではありません'); return; }
+  if (!confirm(`${data.length}件を復元します。同じ記録はバックアップの内容で上書きします。よろしいですか？`)) return;
+  const byId = new Map(items.map(i => [i.id, i]));
+  for (const i of data) byId.set(i.id, i);
+  items = [...byId.values()].sort((a, b) => new Date(b.lastAt || b.createdAt) - new Date(a.lastAt || a.createdAt));
+  save(items);
+  $('bulkMsg').textContent = `${data.length}件を復元しました`;
+  render();
+};
+
+// 重複警告: 表記ゆれ（大文字小文字・空白）を無視して過去の記録を探す
+const norm = t => t.trim().toLowerCase().replace(/\s+/g, ' ');
+const findPast = term => items.find(i => norm(i.term) === norm(term));
+
+function showWarn() {
+  const box = $('warn');
+  const past = $('term').value.trim() && findPast($('term').value);
+  box.hidden = !past;
+  if (!past) return;
+  box.textContent = `前に調べたよ！「${past.term}」${past.note ? '＝' + past.note : ''}（${new Date(past.createdAt).toLocaleDateString('ja-JP')} 記録・${past.lookups || 1}回目）記録すると再出題に戻します。`;
+}
+$('term').oninput = showWarn;
+
+// 出題間隔（忘却曲線）: 覚えてたら 1→3→7→14→30日後 と延ばし、最後まで覚えてたら卒業
+const INTERVALS = [1, 3, 7, 14, 30];
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = n => { const d = today0(); d.setDate(d.getDate() + n); return d; };
+function schedule(item, stage) {
+  item.stage = stage;
+  item.dueAt = addDays(INTERVALS[stage]).toISOString();
+}
+// 旧データ（dueAtなし）は記録日の翌日を期限とみなす
+const dueOf = i => i.dueAt ? new Date(i.dueAt) : new Date(new Date(i.lastAt || i.createdAt).setHours(24, 0, 0, 0));
+
+// 出題: ヒントありで期限が今日以前のもの
+let qIndex = 0, revealed = false;
+const quizItems = () => items.filter(i => i.hinted && dueOf(i) <= today0());
+
+function renderQuiz() {
+  const box = $('quiz');
+  const qs = quizItems();
+  box.innerHTML = '';
+  if (!qs.length) { box.innerHTML = '<div class="empty">今日出題できる記録はありません</div>'; return; }
+  if (qIndex >= qs.length) qIndex = 0;
+  const item = qs[qIndex];
+
+  const pos = document.createElement('div');
+  pos.className = 'meta';
+  pos.textContent = `${qIndex + 1} / ${qs.length}`;
+  const note = document.createElement('div');
+  note.className = 'q-note';
+  note.textContent = item.note || '（メモなし）';
+  box.append(pos, note);
+
+  const btns = document.createElement('div');
+  btns.className = 'q-btns';
+  const btn = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; btns.append(b); };
+
+  if (!revealed) {
+    btn('答えを見る', '', () => { revealed = true; renderQuiz(); });
+  } else {
+    const term = document.createElement('div');
+    term.className = 'q-term';
+    term.textContent = item.term;
+    box.append(term);
+    const answer = remembered => {
+      const next = remembered ? (item.stage || 0) + 1 : 0;
+      if (next >= INTERVALS.length) item.hinted = false; // 卒業
+      else schedule(item, next);
+      save(items); revealed = false; render();
+    };
+    const nextDays = INTERVALS[(item.stage || 0) + 1];
+    btn(nextDays ? `覚えてた（${nextDays}日後）` : '覚えてた（卒業）', '', () => answer(true));
+    btn(`忘れてた（${INTERVALS[0]}日後）`, 'sub', () => answer(false));
+  }
+  box.append(btns);
+}
+
+render();
+
+// オフライン対応（https か localhost で開いたときだけ有効）
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

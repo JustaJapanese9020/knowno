@@ -1,0 +1,4 @@
+# 公開しないもの
+knowno_context.md
+.claude/
+.DS_Store
