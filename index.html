@@ -43,6 +43,9 @@
   .suggest li:last-child { border-bottom: 0; }
   .suggest li:active, .suggest li:hover { background: #eff6ff; }
   .suggest .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+  .chip { padding: 4px 10px; font-size: 14px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; }
+  .suggest a, footer a { color: inherit; }
   .dict { padding: 8px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; font-size: 14px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
   [hidden] { display: none !important; } /* display指定があっても hidden を優先 */
   .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: #111; color: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
@@ -124,7 +127,8 @@ const TEXT = {
     exportJson: 'バックアップを保存（JSON）', importJson: 'バックアップから復元', exportCsv: 'Anki用CSVを保存',
     quizTitle: '出題（ヒントあり・前日以前の記録）', onlyHinted: 'ヒントありのみ表示',
     updateMsg: '新しい版があります', updateBtn: '更新する',
-    footer: '内蔵辞書：EJDict-hand（CC0 / パブリックドメイン）',
+    footer: '内蔵辞書：英和 EJDict-hand（CC0 / パブリックドメイン）／和英 <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>（© EDRDG、<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）',
+    loading: '和英辞書を読み込み中です。少し待ってからもう一度押してください',
     count: (n, h) => `${n}件 / ヒントあり ${h}件`,
     empty: 'まだ記録がありません',
     noNote: '意味が未入力（タップで入力）・',
@@ -133,7 +137,7 @@ const TEXT = {
     flagOn: 'ヒントあり', flagOff: 'ヒントなし',
     del: '削除', delConfirm: w => `「${w}」を削除しますか？`,
     notFound: '内蔵辞書に見つかりませんでした',
-    pickOne: '下の候補から英単語を選んでください（タップで記録）',
+    pickOne: '下の候補から英語を選んでください（タップで記録）',
     recorded: '記録しました', reRecorded: '調べ直しとして記録しました', addLater: '（意味は履歴をタップして追記）',
     bulkDone: (a, b) => `新規 ${a}件・調べ直し ${b}件を記録しました`,
     badBackup: 'knownoのバックアップファイルではありません',
@@ -155,7 +159,8 @@ const TEXT = {
     exportJson: 'Save backup (JSON)', importJson: 'Restore from backup', exportCsv: 'Save CSV for Anki',
     quizTitle: 'Review (hinted items from before today)', onlyHinted: 'Show hinted only',
     updateMsg: 'A new version is available', updateBtn: 'Update',
-    footer: 'Built-in dictionary: EJDict-hand (CC0 / public domain)',
+    footer: 'Built-in dictionaries: English→Japanese EJDict-hand (CC0 / public domain) / Japanese→English <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (© EDRDG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)',
+    loading: 'Loading the Japanese→English dictionary. Please try again in a moment',
     count: (n, h) => `${n} items / ${h} hinted`,
     empty: 'No records yet',
     noNote: 'No meaning yet (tap to add) · ',
@@ -178,9 +183,12 @@ const TEXT = {
 };
 const t = (k, ...a) => { const v = TEXT[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const locale = () => (lang === 'ja' ? 'ja-JP' : 'en-US');
+// 出典表示はリンクを含むので HTML で入れる（文言は固定のもののみ）
+const setFooter = () => { document.querySelector('footer').innerHTML = t('footer'); };
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  setFooter();
   document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = t(el.dataset.ph));
   $('langBtn').textContent = t('langBtn');
 }
@@ -315,8 +323,14 @@ function suggestDict(term, limit = 8) {
 function showSuggest() {
   const box = $('suggest');
   const v = $('term').value;
-  const list = v.trim() ? (isJa(v) ? reverseDict(v) : suggestDict(v)) : [];
   box.innerHTML = '';
+  if (!v.trim()) { box.hidden = true; return; }
+  if (isJa(v)) {
+    loadJm(); // 初回だけ和英辞書を読み込む（読み込み後にもう一度呼ばれる）
+    const jm = jmSearch(v);
+    if (jm.length) { box.hidden = false; jm.forEach(e => box.append(jmItem(e))); return; }
+  }
+  const list = isJa(v) ? reverseDict(v) : suggestDict(v);
   box.hidden = !list.length;
   for (const hit of list) {
     const li = document.createElement('li');
@@ -333,6 +347,82 @@ function showSuggest() {
   }
 }
 
+// 和英辞書の1件: 見出し（よみ）と、タップできる英訳の一覧
+function jmItem(e) {
+  const li = document.createElement('li');
+  const head = document.createElement('div');
+  head.className = 'term';
+  head.textContent = e.label;
+  const chips = document.createElement('div');
+  chips.className = 'chips';
+  e.senses.slice(0, 2).flatMap(x => x.split('; ')).slice(0, 6).forEach(g => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = g;
+    // タップでその英語を記録（意味の欄には日本語の見出しを入れる → 出題は「日本語→英語」）
+    b.onclick = ev => { ev.stopPropagation(); saveLookup(g, e.label, `📖 ${e.label}\n${e.senses.join('\n')}`, true); };
+    chips.append(b);
+  });
+  const m = document.createElement('span');
+  m.className = 'meta';
+  m.textContent = e.senses.slice(2).join(' / ');
+  li.append(head, chips);
+  if (m.textContent) li.append(m);
+  return li;
+}
+
+// 和英辞書(JMdict): 日本語を初めて入れたときに読み込み、見出し（漢字・かな）で引けるようにする
+let jmState = 'none', jmMap = null, jmKeys = null;
+function loadJm() {
+  if (jmState !== 'none') return;
+  jmState = 'loading';
+  const sc = document.createElement('script');
+  sc.src = 'dict/jmdict.js';
+  sc.onload = () => { jmState = 'ready'; showSuggest(); };
+  sc.onerror = () => { jmState = 'none'; };
+  document.head.append(sc);
+}
+function ensureJm() {
+  if (jmMap) return true;
+  if (!window.JMDICT) return false;
+  jmMap = new Map();
+  const lines = window.JMDICT.split('\n');
+  lines.forEach((line, i) => {
+    const [heads, means, common] = line.split('\t');
+    const [kanji, kana] = heads.split('|');
+    const ks = kanji ? kanji.split(',') : [], rs = kana ? kana.split(',') : [];
+    const e = { label: ks.length ? `${ks[0]}（${rs[0]}）` : rs[0], senses: means.split(' / '), common: !!common, order: i };
+    for (const h of [...ks, ...rs]) {
+      const k = kata(h);
+      if (!jmMap.has(k)) jmMap.set(k, []);
+      jmMap.get(k).push(e);
+    }
+  });
+  jmKeys = [...jmMap.keys()].sort();
+  window.JMDICT = null; // 元の文字列は不要なので解放
+  return true;
+}
+// 見出しがぴったり一致 → 前方一致 の順に最大8件（それぞれ、よく使う語・短い語を優先）
+function jmSearch(term, limit = 8) {
+  const q = kata(term.trim().replace(/\s+/g, ''));
+  if (!q || !ensureJm()) return [];
+  const out = [], seen = new Set();
+  const add = list => list.forEach(e => { if (!seen.has(e)) { seen.add(e); out.push(e); } });
+  add([...(jmMap.get(q) || [])].sort((a, b) => a.order - b.order));
+  if (out.length < limit) {
+    let lo = 0, hi = jmKeys.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; jmKeys[mid] < q ? lo = mid + 1 : hi = mid; }
+    const more = [];
+    for (let i = lo; i < jmKeys.length && more.length < 300 && jmKeys[i].startsWith(q); i++) if (jmKeys[i] !== q) more.push([jmKeys[i].length, jmMap.get(jmKeys[i])]);
+    more.sort((a, b) => a[0] - b[0]);
+    const flat = more.flatMap(([, l]) => l);
+    flat.sort((a, b) => (b.common - a.common) || 0);
+    add(flat);
+  }
+  return out.slice(0, limit);
+}
+
 // 意味欄用の短い要約: 発音記号・強調記号を除き、最初の2つの意味まで
 const shortMeaning = m => m.replace(/【[^】]*】/g, '').replace(/[『』]/g, '').split(' / ').slice(0, 2).join(' / ').slice(0, 80);
 
@@ -341,26 +431,34 @@ const shortMeaning = m => m.replace(/【[^】]*】/g, '').replace(/[『』]/g, '
 $('lookup').onclick = () => {
   const term = $('term').value.trim();
   if (!term) { $('term').focus(); return; }
-  const box = $('dictResult');
-  if (isJa(term) && reverseDict(term).length) {
-    showSuggest();
-    box.hidden = true;
-    $('lookupMsg').textContent = t('pickOne');
-    return;
+  if (isJa(term)) {
+    // 和英辞書の読み込み中なら、終わってから候補を出す
+    if (jmState === 'loading') { $('lookupMsg').textContent = t('loading'); return; }
+    if (jmSearch(term).length || reverseDict(term).length) {
+      showSuggest();
+      $('dictResult').hidden = true;
+      $('lookupMsg').textContent = t('pickOne');
+      return;
+    }
   }
   const hit = isJa(term) ? null : lookupDict(term);
-  box.hidden = false;
-  box.textContent = hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : t('notFound');
-  if (hit && !$('note').value.trim()) $('note').value = shortMeaning(hit.meaning);
-  const isNew = record(term, $('note').value.trim(), true);
+  const note = $('note').value.trim() || (hit ? shortMeaning(hit.meaning) : '');
+  saveLookup(term, note, hit ? `📖 ${hit.word}\n${hit.meaning.split(' / ').join('\n')}` : t('notFound'), !!hit);
+};
+
+// 調べた語を記録して、辞書の内容を表示する
+function saveLookup(term, note, boxText, found) {
+  const isNew = record(term, note, true);
   save(items);
   $('form').reset();
   $('suggest').hidden = true;
   showWarn();
-  $('lookupMsg').textContent = (isNew ? t('recorded') : t('reRecorded')) + (hit ? '' : t('addLater'));
+  $('dictResult').hidden = false;
+  $('dictResult').textContent = boxText;
+  $('lookupMsg').textContent = (isNew ? t('recorded') : t('reRecorded')) + (found ? '' : t('addLater'));
   $('term').focus();
   render();
-};
+}
 
 // 1件記録（同じ語があれば調べ直しとして更新）。新規ならtrueを返す
 function record(term, note, hinted) {
