@@ -22,6 +22,8 @@
   .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border-radius: 50%; background: #e5e7eb; color: #555; font-size: 18px; line-height: 32px; }
   .mk { color: #9ca3af; font-size: 12px; }
   .dict b { color: #065f46; }
+  .summary { margin-top: 16px; padding: 8px 12px; background: #eff6ff; color: #1e3a8a; border-radius: 8px; font-size: 14px; }
+  .summary:empty { display: none; }
   .duebar { width: 100%; margin-top: 12px; text-align: left; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
   form { display: grid; gap: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
   input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
@@ -108,6 +110,8 @@
   <div id="quiz"></div>
 </div>
 
+<div id="summary" class="summary"></div>
+
 <div class="filters">
   <label><input id="onlyHinted" type="checkbox"> <span data-t="onlyHinted"></span></label>
   <span id="count" class="meta"></span>
@@ -136,6 +140,7 @@ const TEXT = {
     preparing: '辞書を準備中…（初回のみ少し時間がかかります）',
     due: n => `今日の出題 ${n}件 ▶`,
     nextTomorrow: n => `明日 ${n}件 出題予定です`,
+    summary: (a, b, c) => `今月　わからなかった ${a}／覚えた ${b}／調べ直し ${c}`,
     nextOn: (d, n) => `次の出題は ${d}（${n}件）です`,
     term: '単語・表現', note: '意味・メモ（任意）', hinted: 'ヒントが必要だった',
     lookup: '調べる', recordOnly: '記録だけ',
@@ -171,6 +176,7 @@ const TEXT = {
     preparing: 'Preparing the dictionary… (first time only)',
     due: n => `${n} to review today ▶`,
     nextTomorrow: n => `${n} to review tomorrow`,
+    summary: (a, b, c) => `This month: didn't know ${a} / learned ${b} / looked up again ${c}`,
     nextOn: (d, n) => `Next review: ${d} (${n})`,
     term: 'Word or phrase', note: 'Meaning / note (optional)', hinted: 'I needed a hint',
     lookup: 'Look up', recordOnly: 'Save only',
@@ -215,7 +221,18 @@ function applyLang() {
   document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
 }
 
+// 成長サマリー: 今月の わからなかった（新規記録）／覚えた（卒業）／調べ直し の件数
+function renderSummary() {
+  const m0 = today0(); m0.setDate(1);
+  const inMonth = v => v && new Date(v) >= m0;
+  const a = items.filter(i => inMonth(i.createdAt)).length;
+  const b = items.filter(i => inMonth(i.graduatedAt)).length;
+  const c = items.reduce((n, i) => n + (i.againAt || []).filter(inMonth).length, 0);
+  $('summary').textContent = items.length ? t('summary', a, b, c) : '';
+}
+
 function render() {
+  renderSummary();
   const shown = $('onlyHinted').checked ? items.filter(i => i.hinted) : items;
   $('count').textContent = t('count', shown.length, items.filter(i => i.hinted).length);
   const list = $('list');
@@ -521,6 +538,7 @@ function record(term, note, hinted) {
     // 調べ直し: 新規にせず過去の記録を更新し、再出題の対象に戻す
     past.lookups = (past.lookups || 1) + 1;
     past.lastAt = now;
+    past.againAt = [...(past.againAt || []), now]; // 調べ直した日時（成長サマリー用）
     past.hinted = true;
     schedule(past, 0); // 忘れていたので間隔を最初に戻す
     if (note) past.note = note;
@@ -662,7 +680,7 @@ function renderQuiz() {
     box.append(term);
     const answer = remembered => {
       const next = remembered ? (item.stage || 0) + 1 : 0;
-      if (next >= INTERVALS.length) item.hinted = false; // 卒業
+      if (next >= INTERVALS.length) { item.hinted = false; item.graduatedAt = new Date().toISOString(); } // 卒業
       else schedule(item, next);
       save(items); revealed = false; render();
     };
