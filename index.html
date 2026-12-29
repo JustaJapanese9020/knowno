@@ -50,6 +50,8 @@
   .sub { background: #f3f4f6; color: #333; }
   details { margin-top: 12px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; }
   summary { cursor: pointer; font-weight: 600; }
+  details.week { margin-top: 8px; padding: 6px 12px; }
+  details.week summary .meta { font-weight: normal; margin-left: 6px; }
   textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
   .suggest { margin: -4px 0 0; border: 1px solid #ccc; border-radius: 6px; max-height: 280px; overflow-y: auto; }
@@ -121,7 +123,7 @@
   <button id="filterOff" type="button" class="sub off" hidden></button>
 </div>
 
-<ul id="list"></ul>
+<div id="list"></div>
 
 <div id="updateBar" class="update" hidden><span data-t="updateMsg"></span> <button id="updateBtn" type="button" data-t="updateBtn"></button></div>
 
@@ -146,6 +148,7 @@ const TEXT = {
     nextTomorrow: n => `明日 ${n}件 出題予定です`,
     sumTitle: '直近30日', sumNew: 'わからなかった', sumKnew: '覚えてた', sumAgain: '調べ直し',
     filtering: l => `「${l}」の語`, filterOff: '解除',
+    thisWeek: '今週', lastWeek: '先週', weekN: n => `${n}件`,
     nextOn: (d, n) => `次の出題は ${d}（${n}件）です`,
     term: '単語・表現', note: '意味・メモ（任意）', hinted: 'ヒントが必要だった',
     lookup: '調べる', recordOnly: '記録だけ',
@@ -183,6 +186,7 @@ const TEXT = {
     nextTomorrow: n => `${n} to review tomorrow`,
     sumTitle: 'Last 30 days', sumNew: "didn't know", sumKnew: 'knew it', sumAgain: 'looked up again',
     filtering: l => `Words: ${l}`, filterOff: 'Clear',
+    thisWeek: 'This week', lastWeek: 'Last week', weekN: n => `${n}`,
     nextOn: (d, n) => `Next review: ${d} (${n})`,
     term: 'Word or phrase', note: 'Meaning / note (optional)', hinted: 'I needed a hint',
     lookup: 'Look up', recordOnly: 'Save only',
@@ -261,8 +265,55 @@ function render() {
   $('filterOff').textContent = t('filterOff');
   const list = $('list');
   list.innerHTML = '';
-  if (!shown.length) list.innerHTML = `<li class="empty">${t('empty')}</li>`;
+  if (!shown.length) list.innerHTML = `<div class="empty">${t('empty')}</div>`;
+  // 週ごと（月曜はじまり、最後に調べた日で分ける）に開け閉めできるタブにする
+  const groups = new Map();
   for (const item of shown) {
+    const k = weekStart(item.lastAt || item.createdAt).toISOString();
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(item);
+  }
+  const thisWeek = weekStart(new Date()).toISOString();
+  [...groups.keys()].sort().reverse().forEach((k, idx) => {
+    const d = document.createElement('details');
+    d.className = 'week';
+    d.open = !!sumFilter || (k in weekOpen ? weekOpen[k] : idx === 0); // 絞り込み中は全部開く。それ以外は一番新しい週だけ開く
+    const init = d.open;
+    d.ontoggle = () => { if (sumFilter || (d.open === init && !(k in weekOpen))) return; weekOpen[k] = d.open; localStorage.setItem(WEEK_KEY, JSON.stringify(weekOpen)); };
+    const sm = document.createElement('summary');
+    sm.textContent = weekLabel(k, thisWeek);
+    const n = document.createElement('span');
+    n.className = 'meta';
+    n.textContent = t('weekN', groups.get(k).length);
+    sm.append(n);
+    const ul = document.createElement('ul');
+    d.append(sm, ul);
+    list.append(d);
+    groups.get(k).forEach(item => ul.append(itemRow(item)));
+  });
+  renderQuiz();
+}
+
+// 週の開け閉めの状態（端末に保存）
+const WEEK_KEY = 'knowno.openWeeks';
+let weekOpen = {};
+try { weekOpen = JSON.parse(localStorage.getItem(WEEK_KEY)) || {}; } catch {}
+function weekStart(v) {
+  const d = new Date(v); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7); // 月曜に戻す
+  return d;
+}
+function weekLabel(k, thisWeek) {
+  const s = new Date(k), e = new Date(k); e.setDate(e.getDate() + 6);
+  const prev = new Date(thisWeek); prev.setDate(prev.getDate() - 7);
+  if (k === thisWeek) return t('thisWeek');
+  if (+s === +prev) return t('lastWeek');
+  const f = x => x.toLocaleDateString(locale(), { month: 'numeric', day: 'numeric' });
+  return `${f(s)}〜${f(e)}` + (s.getFullYear() !== new Date().getFullYear() ? ` (${s.getFullYear()})` : '');
+}
+
+// 履歴の1行
+function itemRow(item) {
     const li = document.createElement('li');
     const main = document.createElement('div');
     main.className = 'main';
@@ -296,9 +347,7 @@ function render() {
     };
 
     li.append(main, flag, del);
-    list.append(li);
-  }
-  renderQuiz();
+    return li;
 }
 
 $('form').onsubmit = e => {
