@@ -1,6 +1,6 @@
 // オフライン用: 版ごとにアプリのファイルを保存して返す。
 // 更新するときは VERSION を上げる → 新しい版が裏で準備され、すぐ切り替わり、画面に「更新する」が出る
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'knowno-' + VERSION;
 const FILES = ['./', './index.html', './manifest.json', './dict/ejdict.js', './dict/jmdict.js', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 

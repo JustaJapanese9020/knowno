@@ -17,6 +17,13 @@
   .langs { display: flex; align-items: center; gap: 4px; font-size: 14px; }
   .langs button { padding: 4px 10px; font-size: 14px; background: #f3f4f6; color: #555; }
   .langs button.on { background: #2563eb; color: #fff; }
+  .subjrow { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 14px; }
+  .subjrow select { padding: 6px 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+  .welcome { padding: 16px; margin-bottom: 16px; border: 2px solid #2563eb; border-radius: 10px; background: #eff6ff; }
+  .welcome h2 { margin: 0 0 8px; font-size: 18px; }
+  .welcome .pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .welcome .pick button { background: #fff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .welcome .pick button.on { background: #2563eb; color: #fff; }
   .inputwrap { position: relative; }
   .inputwrap input { width: 100%; box-sizing: border-box; padding-right: 40px; }
   .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border-radius: 50%; background: #e5e7eb; color: #555; font-size: 18px; line-height: 32px; }
@@ -71,8 +78,19 @@
 </head>
 <body>
 <header class="top"><h1>knowno</h1>
-  <div class="langs" title="表示言語 / Display language">🌐 <button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button></div>
+  <div class="langs" title="表示言語 / Display language">🌐 <button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
 </header>
+
+<div id="welcome" class="welcome" hidden>
+  <h2 data-t="welcomeTitle"></h2>
+  <div class="meta" data-t="welcomeLang"></div>
+  <div class="pick" id="pickLang"><button type="button" data-v="ja">日本語</button><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button></div>
+  <div class="meta" data-t="welcomeSubj"></div>
+  <div class="pick" id="pickSubj"><button type="button" data-v="en"></button><button type="button" data-v="ja"></button><button type="button" data-v="es"></button></div>
+  <button id="startBtn" type="button" data-t="start"></button>
+</div>
+
+<div class="subjrow"><span data-t="subjectLabel"></span> <select id="subject"></select></div>
 
 <form id="form">
   <div class="inputwrap">
@@ -88,6 +106,7 @@
     <button type="submit" class="sub" data-t="recordOnly"></button>
     <span id="lookupMsg" class="meta"></span>
   </div>
+  <div id="modeMsg" class="meta" hidden></div>
   <div id="dictResult" class="dict" hidden></div>
 </form>
 
@@ -140,12 +159,15 @@ const $ = id => document.getElementById(id);
 
 // 画面の言語（日本語 / 英語）
 const LANG_KEY = 'knowno.lang';
-let lang = localStorage.getItem(LANG_KEY) || (navigator.language.startsWith('ja') ? 'ja' : 'en');
+let lang = localStorage.getItem(LANG_KEY) || (['ja', 'es'].find(l => navigator.language.startsWith(l)) || 'en');
 const TEXT = {
   ja: {
     preparing: '辞書を準備中…（初回のみ少し時間がかかります）',
     due: n => `今日の出題 ${n}件 ▶`,
     nextTomorrow: n => `明日 ${n}件 出題予定です`,
+    s_en: '英語', s_ja: '日本語', s_es: 'スペイン語', subjectLabel: '学ぶもの：', addSubject: '＋ 分野を追加（仕事・資格など）', newSubject: '分野の名前（例：仕事、IT用語）',
+    dictSoon: 'この組み合わせの辞書は準備中です（記録・出題はできます）', pickJa: '下の候補から日本語を選んでください（タップで記録）',
+    welcomeTitle: 'knowno へようこそ', welcomeLang: 'あなたの言語', welcomeSubj: '学びたいもの', start: 'はじめる',
     sumTitle: '直近30日', sumNew: 'わからなかった', sumKnew: '覚えてた', sumAgain: '調べ直し',
     filtering: l => `「${l}」の語`, filterOff: '解除',
     thisWeek: '今週', lastWeek: '先週', weekN: n => `${n}件`,
@@ -184,6 +206,9 @@ const TEXT = {
     preparing: 'Preparing the dictionary… (first time only)',
     due: n => `${n} to review today ▶`,
     nextTomorrow: n => `${n} to review tomorrow`,
+    s_en: 'English', s_ja: 'Japanese', s_es: 'Spanish', subjectLabel: 'Studying:', addSubject: '+ Add a topic (work, exams…)', newSubject: 'Topic name (e.g. Work, IT terms)',
+    dictSoon: 'The dictionary for this combination is coming soon (you can still save and review)', pickJa: 'Pick the Japanese word below (tap to save)',
+    welcomeTitle: 'Welcome to knowno', welcomeLang: 'Your language', welcomeSubj: 'What do you want to learn?', start: 'Start',
     sumTitle: 'Last 30 days', sumNew: "didn't know", sumKnew: 'knew it', sumAgain: 'looked up again',
     filtering: l => `Words: ${l}`, filterOff: 'Clear',
     thisWeek: 'This week', lastWeek: 'Last week', weekN: n => `${n}`,
@@ -218,9 +243,50 @@ const TEXT = {
     reveal: 'Show answer',
     knew: d => `I knew it (in ${d} days)`, graduate: 'I knew it (graduate)', forgot: d => `I forgot (in ${d} day)`,
   },
+  es: {
+    s_en: 'Inglés', s_ja: 'Japonés', s_es: 'Español', subjectLabel: 'Aprendiendo:', addSubject: '+ Agregar un tema (trabajo, exámenes…)', newSubject: 'Nombre del tema (ej.: Trabajo, términos de TI)',
+    dictSoon: 'El diccionario para esta combinación llegará pronto (ya puedes guardar y repasar)', pickJa: 'Elige la palabra en japonés (toca para guardar)',
+    welcomeTitle: 'Bienvenido a knowno', welcomeLang: 'Tu idioma', welcomeSubj: '¿Qué quieres aprender?', start: 'Empezar',
+    preparing: 'Preparando el diccionario… (solo la primera vez)',
+    due: n => `${n} para repasar hoy ▶`,
+    nextTomorrow: n => `${n} para repasar mañana`,
+    sumTitle: 'Últimos 30 días', sumNew: 'no sabía', sumKnew: 'me acordé', sumAgain: 'volví a buscar',
+    filtering: l => `Palabras: ${l}`, filterOff: 'Quitar',
+    thisWeek: 'Esta semana', lastWeek: 'Semana pasada', weekN: n => `${n}`,
+    nextOn: (d, n) => `Próximo repaso: ${d} (${n})`,
+    term: 'Palabra o frase', note: 'Significado / nota (opcional)', hinted: 'Necesité una pista',
+    lookup: 'Buscar', recordOnly: 'Solo guardar',
+    bulkTitle: 'Agregar varias y copia de seguridad',
+    bulkHelp: 'Una «palabra = significado» por línea (también con tabulador). Puedes pegar desde una hoja de cálculo.',
+    bulk: 'apple = manzana\ntake off = despegar',
+    bulkHinted: 'Guardar como «necesité una pista»', bulkAdd: 'Agregar todas',
+    exportJson: 'Guardar copia (JSON)', importJson: 'Restaurar copia', exportCsv: 'Guardar CSV para Anki',
+    quizTitle: 'Repaso (con pista, de días anteriores)', onlyHinted: 'Solo con pista',
+    updateMsg: 'Hay una nueva versión', updateBtn: 'Actualizar',
+    footer: 'Diccionarios: inglés→japonés EJDict-hand (CC0 / dominio público) / japonés <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (© EDRDG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)',
+    loading: 'Cargando el diccionario. Inténtalo de nuevo en un momento',
+    count: (n, h) => `${n} palabras / ${h} con pista`,
+    empty: 'Todavía no hay registros',
+    noNote: 'Sin significado (toca para agregar) · ',
+    lookups: n => `buscada ${n} veces`, next: d => `próximo ${d}`,
+    editTitle: 'Toca para editar el significado', editPrompt: w => `Significado / nota de «${w}»`,
+    flagOn: 'Con pista', flagOff: 'Sin pista',
+    del: 'Borrar', delConfirm: w => `¿Borrar «${w}»?`,
+    notFound: 'No está en el diccionario',
+    pickOne: 'Elige la palabra en inglés (toca para guardar)',
+    recorded: 'Guardado', reRecorded: 'Guardado como búsqueda repetida', addLater: ' (tócala en el historial para agregar el significado)',
+    bulkDone: (a, b) => `Guardadas: ${a} nuevas, ${b} repetidas`,
+    badBackup: 'Este archivo no es una copia de knowno',
+    restoreConfirm: n => `¿Restaurar ${n} registros? Los registros iguales se sobrescribirán con la copia.`,
+    restored: n => `${n} registros restaurados`,
+    warn: (w, n, d, c) => `¡Ya buscaste esto! «${w}»${n ? ' = ' + n : ''} (guardada el ${d}, búsqueda n.º ${c}). Al guardar vuelve al repaso.`,
+    noQuiz: 'Nada que repasar hoy', quizNoNote: '(sin nota)',
+    reveal: 'Ver respuesta',
+    knew: d => `Me acordé (en ${d} días)`, graduate: 'Me acordé (terminada)', forgot: d => `Lo olvidé (en ${d} día)`,
+  },
 };
 const t = (k, ...a) => { const v = TEXT[lang][k]; return typeof v === 'function' ? v(...a) : v; };
-const locale = () => (lang === 'ja' ? 'ja-JP' : 'en-US');
+const locale = () => ({ ja: 'ja-JP', en: 'en-US', es: 'es-MX' })[lang];
 // 出典表示はリンクを含むので HTML で入れる（文言は固定のもののみ）
 const setFooter = () => { document.querySelector('footer').innerHTML = t('footer'); };
 function applyLang() {
@@ -229,7 +295,80 @@ function applyLang() {
   setFooter();
   document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = t(el.dataset.ph));
   document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  document.querySelectorAll('#pickSubj button').forEach(b => b.textContent = t('s_' + b.dataset.v));
+  fillSubjects();
+  applyMode();
 }
+
+// 学ぶもの（分野）: 英語・日本語・スペイン語と、自分で足した分野（仕事など）。記録は分野ごとに分かれる
+const SUBJ_KEY = 'knowno.subject', CUSTOM_KEY = 'knowno.customSubjects';
+const LANGS = ['en', 'ja', 'es'];
+let custom = [];
+try { custom = JSON.parse(localStorage.getItem(CUSTOM_KEY)) || []; } catch {}
+let subject = localStorage.getItem(SUBJ_KEY) || 'en';
+const subj = i => i.subject || 'en'; // 分野ができる前の記録は「英語」
+const mine = () => items.filter(i => subj(i) === subject);
+const subjName = s => LANGS.includes(s) ? t('s_' + s) : s.slice(2);
+function fillSubjects() {
+  const sel = $('subject');
+  sel.innerHTML = '';
+  const all = [...new Set([...LANGS, ...custom, ...items.map(subj)])];
+  for (const s of [...all, '+']) {
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = s === '+' ? t('addSubject') : subjName(s);
+    sel.append(o);
+  }
+  sel.value = subject;
+}
+function setSubject(s) {
+  subject = s;
+  localStorage.setItem(SUBJ_KEY, s);
+  sumFilter = null; qIndex = 0; revealed = false;
+  $('clearBtn').click();
+  fillSubjects(); applyMode(); render();
+}
+$('subject').onchange = () => {
+  if ($('subject').value !== '+') return setSubject($('subject').value);
+  const n = (prompt(t('newSubject')) || '').trim();
+  if (!n) return fillSubjects();
+  const id = 'c:' + n;
+  if (!custom.includes(id)) { custom.push(id); localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); }
+  setSubject(id);
+};
+// 辞書の組み合わせ（自分の言語-学ぶ言語）。今使えるのは 日本語-英語 と 英語-日本語
+function pair() {
+  if (!LANGS.includes(subject)) return null; // 自分で足した分野は辞書なし
+  if (subject === 'en') return lang === 'es' ? 'es-en' : 'ja-en';
+  if (subject === 'ja') return lang === 'es' ? 'es-ja' : 'en-ja';
+  return lang === 'en' ? 'en-es' : 'ja-es';
+}
+const READY = ['ja-en', 'en-ja'];
+function applyMode() {
+  const p = pair();
+  $('lookup').hidden = !READY.includes(p);
+  $('modeMsg').hidden = !p || READY.includes(p);
+  $('modeMsg').textContent = t('dictSoon');
+}
+// 初めて開いたとき: 言語と学ぶものを選んでもらう
+function showWelcome() {
+  const w = $('welcome');
+  w.hidden = false;
+  let pick = { lang, subj: lang === 'ja' ? 'en' : 'ja' };
+  const mark = () => {
+    document.querySelectorAll('#pickLang button').forEach(b => b.classList.toggle('on', b.dataset.v === pick.lang));
+    document.querySelectorAll('#pickSubj button').forEach(b => { b.classList.toggle('on', b.dataset.v === pick.subj); b.hidden = b.dataset.v === pick.lang; });
+  };
+  document.querySelectorAll('#pickLang button').forEach(b => b.onclick = () => {
+    pick.lang = lang = b.dataset.v;
+    if (pick.subj === lang) pick.subj = lang === 'ja' ? 'en' : 'ja';
+    applyLang(); render(); mark();
+  });
+  document.querySelectorAll('#pickSubj button').forEach(b => b.onclick = () => { pick.subj = b.dataset.v; mark(); });
+  $('startBtn').onclick = () => { localStorage.setItem(LANG_KEY, lang); w.hidden = true; setSubject(pick.subj); applyLang(); $('term').focus(); };
+  mark();
+}
+
 
 // 成長サマリー（直近30日）: わからなかった＝新規記録（まとめて記録は除く）／覚えてた＝出題で覚えてた回数／調べ直し＝別の日に調べ直した回数
 // タップするとその語だけを履歴に表示する
@@ -243,14 +382,15 @@ const recent = v => !!v && new Date(v) >= addDays(-29);
 function renderSummary() {
   const box = $('summary');
   box.innerHTML = '';
-  if (!items.length) return;
+  const mi = mine();
+  if (!mi.length) return;
   box.append(t('sumTitle') + (lang === 'ja' ? '　' : ': '));
   Object.entries(SUM).forEach(([k, d], idx) => {
     if (idx) box.append(lang === 'ja' ? '／' : ' / ');
     const b = document.createElement('button');
     b.type = 'button';
     b.className = sumFilter === k ? 'on' : '';
-    b.textContent = `${t(d.key)} ${items.reduce((n, i) => n + d.n(i, recent), 0)}`;
+    b.textContent = `${t(d.key)} ${mi.reduce((n, i) => n + d.n(i, recent), 0)}`;
     b.onclick = () => { sumFilter = sumFilter === k ? null : k; render(); };
     box.append(b);
   });
@@ -258,9 +398,10 @@ function renderSummary() {
 
 function render() {
   renderSummary();
-  let shown = $('onlyHinted').checked ? items.filter(i => i.hinted) : items;
+  const mi = mine();
+  let shown = $('onlyHinted').checked ? mi.filter(i => i.hinted) : mi;
   if (sumFilter) shown = shown.filter(i => SUM[sumFilter].n(i, recent));
-  $('count').textContent = sumFilter ? t('filtering', t(SUM[sumFilter].key)) + ' ' + shown.length : t('count', shown.length, items.filter(i => i.hinted).length);
+  $('count').textContent = sumFilter ? t('filtering', t(SUM[sumFilter].key)) + ' ' + shown.length : t('count', shown.length, mi.filter(i => i.hinted).length);
   $('filterOff').hidden = !sumFilter;
   $('filterOff').textContent = t('filterOff');
   const list = $('list');
@@ -439,19 +580,17 @@ function showSuggest() {
   const box = $('suggest');
   const v = $('term').value;
   box.innerHTML = '';
-  if (!v.trim()) { box.hidden = true; return; }
+  if (!v.trim() || !READY.includes(pair())) { box.hidden = true; return; }
+  if (pair() === 'en-ja') {
+    // 日本語を学ぶ人: 日本語でも英語でも入力でき、候補は日本語の見出し（タップで日本語を記録）
+    if (jmPending(box)) return;
+    const jm = isJa(v) ? jmSearch(v) : jmReverse(v);
+    box.hidden = !jm.length;
+    jm.forEach(e => box.append(jmItemJa(e)));
+    return;
+  }
   if (isJa(v)) {
-    loadJm(); // 初回だけ和英辞書を読み込む（読み込み後にもう一度呼ばれる）
-    if (!jmMap && jmState !== 'none') {
-      // 読み込み中・準備中は「準備中…」を出す。準備（索引づくり）は表示が出てから行う
-      const li = document.createElement('li');
-      li.className = 'meta';
-      li.textContent = t('preparing');
-      box.append(li);
-      box.hidden = false;
-      if (jmState === 'ready') setTimeout(() => { if (!ensureJm()) jmState = 'none'; showSuggest(); }, 30);
-      return;
-    }
+    if (jmPending(box)) return;
     const jm = jmSearch(v);
     if (jm.length) { box.hidden = false; jm.forEach(e => box.append(jmItem(e))); return; }
   }
@@ -470,6 +609,83 @@ function showSuggest() {
     li.onclick = () => { $('term').value = hit.word; box.hidden = true; $('lookup').click(); };
     box.append(li);
   }
+}
+
+// 和英辞書がまだ使えないとき（読み込み中・準備中）は「準備中…」を出して true を返す
+function jmPending(box) {
+  loadJm(); // 初回だけ読み込む（読み込み後にもう一度呼ばれる）
+  if (jmMap || jmState === 'none') return false;
+  const li = document.createElement('li');
+  li.className = 'meta';
+  li.textContent = t('preparing');
+  box.append(li);
+  box.hidden = false;
+  // 準備（索引づくり）は表示が出てから行う
+  if (jmState === 'ready') setTimeout(() => { if (!ensureJm()) jmState = 'none'; showSuggest(); }, 30);
+  return true;
+}
+const jmNote = e => e.senses.slice(0, 2).join(' / ').slice(0, 80);
+// 日本語を学ぶ人向けの1件: タップで日本語の見出し（よみ）を記録し、意味の欄に英語を入れる
+function jmItemJa(e) {
+  const li = document.createElement('li');
+  const head = document.createElement('div');
+  head.className = 'term';
+  head.textContent = e.label;
+  const m = document.createElement('span');
+  m.className = 'meta';
+  m.textContent = e.senses.join(' / ');
+  li.append(head, m);
+  li.onclick = () => saveLookup(e.label, $('note').value.trim() || jmNote(e), `📖 ${e.label}\n${e.senses.join('\n')}`, true);
+  return li;
+}
+// 英語→日本語（JMdictの英訳から逆に引く）: 英訳がぴったり一致 → その語で始まる の順
+let jmRev = null, jmRevKeys = null, jmRevLast = null;
+const glossKey = g => g.toLowerCase().replace(/\([^)]*\)/g, '').replace(/^to /, '').replace(/\s+/g, ' ').trim();
+function jmReverse(term, limit = 8) {
+  const q = glossKey(term);
+  if (!q || !ensureJm()) return [];
+  if (!jmRev) {
+    // 英訳ごとに「何番目の意味の、何番目の訳か」と、その意味の訳の数を覚えておく（先頭の訳・訳が少ない意味ほど中心的）
+    jmRev = new Map(); jmRevLast = new Map();
+    for (const e of jmEntries) e.senses.forEach((sense, si) => {
+      const gs = sense.split('; ');
+      gs.forEach((g, gi) => {
+        const k = glossKey(g);
+        if (!k) return;
+        if (!jmRev.has(k)) jmRev.set(k, []);
+        const l = jmRev.get(k);
+        const x = { e, si, gi, n: gs.length, p: /\(/.test(g) ? 1 : 0, v: /^to /i.test(g) ? 1 : 0, kt: /^[\u30a0-\u30ff]+$/.test(e.label) ? 1 : 0, sx: 0 };
+        if (!l.some(y => y.e === e)) l.push(x);
+        // 2語以上の訳は最後の語でも引けるように（railway station → station）
+        const last = k.split(' ').pop();
+        if (last !== k) {
+          if (!jmRevLast.has(last)) jmRevLast.set(last, []);
+          const m = jmRevLast.get(last);
+          if (!m.some(y => y.e === e)) m.push({ ...x, sx: 1 });
+        }
+      });
+    });
+    jmRevKeys = [...jmRev.keys()].sort();
+  }
+  // 英和辞書(EJDict)の訳に出てくる語を優先（出てくる順）。JMdictだけでは使用頻度がわからないため
+  const ej = lookupDict(term);
+  const ejParts = ej ? senses(ej.meaning).map(kata) : [];
+  const ejPos = e => { const [h, r] = e.label.replace('）', '').split('（'); const i = ejParts.findIndex(x => x === kata(h) || (r && x === kata(r))); return i < 0 ? 999 : i; };
+  // 動詞（to ～）かどうかを入力に合わせる
+  const wantV = /^to /i.test(term.trim()) ? 1 : 0;
+  // よく使う語 → 英和辞書に出てくる → 訳の位置が前 → 品詞が合う → 補足（括弧）なし → カタカナ語より和語・漢語 → 意味の番号が前 → 訳が少ない → 辞書の順
+  const rank = l => l.map(x => ({ ...x, ep: ejPos(x.e), vm: x.v === wantV ? 0 : 1 })).sort((a, b) => (b.e.common - a.e.common) || a.ep - b.ep || a.sx - b.sx || a.gi - b.gi || a.vm - b.vm || a.p - b.p || a.kt - b.kt || a.si - b.si || a.n - b.n || a.e.order - b.e.order).map(x => x.e);
+  // ぴったり一致に、最後の語が一致するもの（英和辞書に出てくる語だけ）を足す
+  const exact = jmRev.get(q) || [];
+  const out = rank([...exact, ...(jmRevLast.get(q) || []).filter(x => !exact.some(y => y.e === x.e) && ejPos(x.e) < 999)]);
+  if (out.length < limit) {
+    let lo = 0, hi = jmRevKeys.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; jmRevKeys[mid] < q ? lo = mid + 1 : hi = mid; }
+    const more = [];
+    for (let i = lo; i < jmRevKeys.length && more.length < 200 && jmRevKeys[i].startsWith(q + ' '); i++) more.push(...jmRev.get(jmRevKeys[i]));
+    for (const e of rank(more)) if (!out.includes(e)) out.push(e);
+  }
+  return out.slice(0, limit);
 }
 
 // 和英辞書の1件: 見出し（よみ）と、タップできる英訳の一覧
@@ -498,7 +714,7 @@ function jmItem(e) {
 }
 
 // 和英辞書(JMdict): 日本語を初めて入れたときに読み込み、見出し（漢字・かな）で引けるようにする
-let jmState = 'none', jmMap = null, jmKeys = null;
+let jmState = 'none', jmMap = null, jmKeys = null, jmEntries = [];
 function loadJm() {
   if (jmState !== 'none') return;
   jmState = 'loading';
@@ -518,6 +734,7 @@ function ensureJm() {
     const [kanji, kana] = heads.split('|');
     const ks = kanji ? kanji.split(',') : [], rs = kana ? kana.split(',') : [];
     const e = { label: ks.length ? `${ks[0]}（${rs[0]}）` : rs[0], senses: means.split(' / '), common: !!common, order: i };
+    jmEntries.push(e);
     for (const h of [...ks, ...rs]) {
       const k = kata(h);
       if (!jmMap.has(k)) jmMap.set(k, []);
@@ -556,6 +773,17 @@ const shortMeaning = m => m.replace(/【[^】]*】/g, '').replace(/[『』]/g, '
 $('lookup').onclick = () => {
   const term = $('term').value.trim();
   if (!term) { $('term').focus(); return; }
+  if (pair() === 'en-ja') {
+    loadJm();
+    if (!jmMap) { showSuggest(); $('lookupMsg').textContent = t('loading'); return; }
+    if ((isJa(term) ? jmSearch(term) : jmReverse(term)).length) {
+      showSuggest();
+      $('dictResult').hidden = true;
+      $('lookupMsg').textContent = t('pickJa');
+      return;
+    }
+    return saveLookup(term, $('note').value.trim(), t('notFound'), false);
+  }
   if (isJa(term)) {
     // 和英辞書の読み込み中なら、終わってから候補を出す
     if (jmState === 'loading') { $('lookupMsg').textContent = t('loading'); return; }
@@ -620,7 +848,7 @@ function record(term, note, hinted, source) {
     items = [past, ...items.filter(i => i !== past)];
     return false;
   }
-  const item = { id: crypto.randomUUID(), term, note, hinted, createdAt: now, lookups: 1 };
+  const item = { id: crypto.randomUUID(), term, note, hinted, createdAt: now, lookups: 1, subject };
   if (source) item.source = source;
   schedule(item, 0);
   items.unshift(item);
@@ -653,7 +881,7 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 $('exportJson').onclick = () => download(`knowno-${stamp()}.json`, JSON.stringify(items, null, 2), 'application/json');
 $('exportCsv').onclick = () => {
   const q = v => `"${String(v || '').replace(/"/g, '""')}"`;
-  download(`knowno-anki-${stamp()}.csv`, items.map(i => `${q(i.term)},${q(i.note)}`).join('\n'), 'text/csv');
+  download(`knowno-anki-${stamp()}.csv`, mine().map(i => `${q(i.term)},${q(i.note)}`).join('\n'), 'text/csv');
 };
 $('importJson').onclick = () => $('importFile').click();
 $('importFile').onchange = async e => {
@@ -675,7 +903,7 @@ $('importFile').onchange = async e => {
 // 重複警告: 表記ゆれ（大文字小文字・空白）を無視して過去の記録を探す
 // 表記ゆれ（大文字小文字・空白）と、動詞の先頭の「to 」を無視する（to eat と eat を同じ語とみなす）
 const norm = v => v.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^to (?=\S)/, '');
-const findPast = term => items.find(i => norm(i.term) === norm(term));
+const findPast = term => items.find(i => subj(i) === subject && norm(i.term) === norm(term));
 
 function showWarn() {
   const box = $('warn');
@@ -705,11 +933,11 @@ const dueOf = i => i.dueAt ? new Date(i.dueAt) : new Date(new Date(i.lastAt || i
 
 // 出題: ヒントありで期限が今日以前のもの
 let qIndex = 0, revealed = false;
-const quizItems = () => items.filter(i => i.hinted && dueOf(i) <= today0());
+const quizItems = () => mine().filter(i => i.hinted && dueOf(i) <= today0());
 
 // 次回の出題予告: 明日の件数、なければ次に出題がある日とその件数
 function nextPreview() {
-  const later = items.filter(i => i.hinted && dueOf(i) > today0());
+  const later = mine().filter(i => i.hinted && dueOf(i) > today0());
   if (!later.length) return '';
   const tomorrow = later.filter(i => dueOf(i) < addDays(2)).length; // 明日中に期限が来るもの
   if (tomorrow) return t('nextTomorrow', tomorrow);
@@ -771,6 +999,7 @@ function renderQuiz() {
 document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); });
 applyLang();
 render();
+if (!localStorage.getItem(SUBJ_KEY) && !items.length) showWelcome();
 
 // オフライン対応と更新のお知らせ（https か localhost で開いたときだけ有効）
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
