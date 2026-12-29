@@ -24,6 +24,9 @@
   .dict b { color: #065f46; }
   .summary { margin-top: 16px; padding: 8px 12px; background: #eff6ff; color: #1e3a8a; border-radius: 8px; font-size: 14px; }
   .summary:empty { display: none; }
+  .summary button { background: none; border: none; padding: 2px 4px; color: inherit; font: inherit; text-decoration: underline dotted; cursor: pointer; }
+  .summary button.on { background: #1e3a8a; color: #fff; border-radius: 4px; text-decoration: none; }
+  .filters .off { padding: 2px 8px; font-size: 12px; }
   .duebar { width: 100%; margin-top: 12px; text-align: left; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
   form { display: grid; gap: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
   input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
@@ -115,6 +118,7 @@
 <div class="filters">
   <label><input id="onlyHinted" type="checkbox"> <span data-t="onlyHinted"></span></label>
   <span id="count" class="meta"></span>
+  <button id="filterOff" type="button" class="sub off" hidden></button>
 </div>
 
 <ul id="list"></ul>
@@ -140,7 +144,8 @@ const TEXT = {
     preparing: '辞書を準備中…（初回のみ少し時間がかかります）',
     due: n => `今日の出題 ${n}件 ▶`,
     nextTomorrow: n => `明日 ${n}件 出題予定です`,
-    summary: (a, b, c) => `今月　わからなかった ${a}／覚えた ${b}／調べ直し ${c}`,
+    sumTitle: '直近30日', sumNew: 'わからなかった', sumKnew: '覚えてた', sumAgain: '調べ直し',
+    filtering: l => `「${l}」の語`, filterOff: '解除',
     nextOn: (d, n) => `次の出題は ${d}（${n}件）です`,
     term: '単語・表現', note: '意味・メモ（任意）', hinted: 'ヒントが必要だった',
     lookup: '調べる', recordOnly: '記録だけ',
@@ -176,7 +181,8 @@ const TEXT = {
     preparing: 'Preparing the dictionary… (first time only)',
     due: n => `${n} to review today ▶`,
     nextTomorrow: n => `${n} to review tomorrow`,
-    summary: (a, b, c) => `This month: didn't know ${a} / learned ${b} / looked up again ${c}`,
+    sumTitle: 'Last 30 days', sumNew: "didn't know", sumKnew: 'knew it', sumAgain: 'looked up again',
+    filtering: l => `Words: ${l}`, filterOff: 'Clear',
     nextOn: (d, n) => `Next review: ${d} (${n})`,
     term: 'Word or phrase', note: 'Meaning / note (optional)', hinted: 'I needed a hint',
     lookup: 'Look up', recordOnly: 'Save only',
@@ -221,20 +227,38 @@ function applyLang() {
   document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
 }
 
-// 成長サマリー: 今月の わからなかった（新規記録）／覚えた（卒業）／調べ直し の件数
+// 成長サマリー（直近30日）: わからなかった＝新規記録（まとめて記録は除く）／覚えてた＝出題で覚えてた回数／調べ直し＝別の日に調べ直した回数
+// タップするとその語だけを履歴に表示する
+let sumFilter = null;
+const SUM = {
+  new: { key: 'sumNew', n: (i, r) => (r(i.createdAt) && i.source !== 'bulk') ? 1 : 0 },
+  knew: { key: 'sumKnew', n: (i, r) => (i.knewAt || []).filter(r).length },
+  again: { key: 'sumAgain', n: (i, r) => (i.againAt || []).filter(r).length },
+};
+const recent = v => !!v && new Date(v) >= addDays(-29);
 function renderSummary() {
-  const m0 = today0(); m0.setDate(1);
-  const inMonth = v => v && new Date(v) >= m0;
-  const a = items.filter(i => inMonth(i.createdAt)).length;
-  const b = items.filter(i => inMonth(i.graduatedAt)).length;
-  const c = items.reduce((n, i) => n + (i.againAt || []).filter(inMonth).length, 0);
-  $('summary').textContent = items.length ? t('summary', a, b, c) : '';
+  const box = $('summary');
+  box.innerHTML = '';
+  if (!items.length) return;
+  box.append(t('sumTitle') + (lang === 'ja' ? '　' : ': '));
+  Object.entries(SUM).forEach(([k, d], idx) => {
+    if (idx) box.append(lang === 'ja' ? '／' : ' / ');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = sumFilter === k ? 'on' : '';
+    b.textContent = `${t(d.key)} ${items.reduce((n, i) => n + d.n(i, recent), 0)}`;
+    b.onclick = () => { sumFilter = sumFilter === k ? null : k; render(); };
+    box.append(b);
+  });
 }
 
 function render() {
   renderSummary();
-  const shown = $('onlyHinted').checked ? items.filter(i => i.hinted) : items;
-  $('count').textContent = t('count', shown.length, items.filter(i => i.hinted).length);
+  let shown = $('onlyHinted').checked ? items.filter(i => i.hinted) : items;
+  if (sumFilter) shown = shown.filter(i => SUM[sumFilter].n(i, recent));
+  $('count').textContent = sumFilter ? t('filtering', t(SUM[sumFilter].key)) + ' ' + shown.length : t('count', shown.length, items.filter(i => i.hinted).length);
+  $('filterOff').hidden = !sumFilter;
+  $('filterOff').textContent = t('filterOff');
   const list = $('list');
   list.innerHTML = '';
   if (!shown.length) list.innerHTML = `<li class="empty">${t('empty')}</li>`;
@@ -291,6 +315,7 @@ $('form').onsubmit = e => {
   render();
 };
 $('onlyHinted').onchange = render;
+$('filterOff').onclick = () => { sumFilter = null; render(); };
 $('dueBar').onclick = () => $('quizCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 // 内蔵辞書: 初回だけ読み込んで「小文字の見出し語 → 意味」の表を作る
@@ -531,14 +556,15 @@ function saveLookup(term, note, show, found) {
 }
 
 // 1件記録（同じ語があれば調べ直しとして更新）。新規ならtrueを返す
-function record(term, note, hinted) {
+function record(term, note, hinted, source) {
   const now = new Date().toISOString();
   const past = findPast(term);
   if (past) {
     // 調べ直し: 新規にせず過去の記録を更新し、再出題の対象に戻す
     past.lookups = (past.lookups || 1) + 1;
+    // 調べ直した日時（成長サマリー用）。同じ日のうちの再入力や、まとめて記録は数えない
+    if (!source && new Date(past.lastAt || past.createdAt) < today0()) past.againAt = [...(past.againAt || []), now];
     past.lastAt = now;
-    past.againAt = [...(past.againAt || []), now]; // 調べ直した日時（成長サマリー用）
     past.hinted = true;
     schedule(past, 0); // 忘れていたので間隔を最初に戻す
     if (note) past.note = note;
@@ -546,6 +572,7 @@ function record(term, note, hinted) {
     return false;
   }
   const item = { id: crypto.randomUUID(), term, note, hinted, createdAt: now, lookups: 1 };
+  if (source) item.source = source;
   schedule(item, 0);
   items.unshift(item);
   return true;
@@ -557,7 +584,7 @@ $('bulkAdd').onclick = () => {
   for (const line of $('bulk').value.split('\n')) {
     const [term, ...rest] = line.split(/\t|=/);
     if (!term || !term.trim()) continue;
-    record(term.trim(), rest.join('=').trim(), $('bulkHinted').checked) ? added++ : again++;
+    record(term.trim(), rest.join('=').trim(), $('bulkHinted').checked, 'bulk') ? added++ : again++;
   }
   save(items);
   $('bulk').value = '';
@@ -680,7 +707,8 @@ function renderQuiz() {
     box.append(term);
     const answer = remembered => {
       const next = remembered ? (item.stage || 0) + 1 : 0;
-      if (next >= INTERVALS.length) { item.hinted = false; item.graduatedAt = new Date().toISOString(); } // 卒業
+      if (remembered) item.knewAt = [...(item.knewAt || []), new Date().toISOString()];
+      if (next >= INTERVALS.length) item.hinted = false; // 卒業
       else schedule(item, next);
       save(items); revealed = false; render();
     };
