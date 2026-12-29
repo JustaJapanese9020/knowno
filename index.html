@@ -53,6 +53,8 @@
   .quiz h2 { margin: 0 0 8px; font-size: 16px; }
   .q-note { font-size: 18px; margin: 8px 0; }
   .q-term { font-size: 22px; font-weight: 700; margin: 8px 0; }
+  rt { font-size: 0.55em; font-weight: normal; color: #555; }
+  .romaji { font-size: 0.6em; font-weight: normal; color: #777; margin-left: 6px; }
   .q-btns { display: flex; gap: 8px; }
   .sub { background: #f3f4f6; color: #333; }
   details { margin-top: 12px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; }
@@ -460,7 +462,7 @@ function itemRow(item) {
     main.className = 'main';
     const term = document.createElement('div');
     term.className = 'term';
-    term.textContent = item.term;
+    rubyInto(term, item.term, subj(item) === 'ja');
     const meta = document.createElement('div');
     meta.className = 'meta';
     if (!item.note) { const s = document.createElement('span'); s.className = 'todo'; s.textContent = t('noNote'); meta.append(s); }
@@ -584,7 +586,7 @@ function showSuggest() {
   if (pair() === 'en-ja') {
     // 日本語を学ぶ人: 日本語でも英語でも入力でき、候補は日本語の見出し（タップで日本語を記録）
     if (jmPending(box)) return;
-    const jm = isJa(v) ? jmSearch(v) : jmReverse(v);
+    const jm = jaCandidates(v, true);
     box.hidden = !jm.length;
     jm.forEach(e => box.append(jmItemJa(e)));
     return;
@@ -611,6 +613,90 @@ function showSuggest() {
   }
 }
 
+
+// ローマ字 ⇔ かな（日本語を学ぶ人向け。ヘボン式と訓令式の両方を受け付ける）
+const R2K = (() => {
+  const m = {
+    a:'あ',i:'い',u:'う',e:'え',o:'お',
+    ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ', ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',
+    sa:'さ',si:'し',shi:'し',su:'す',se:'せ',so:'そ', za:'ざ',zi:'じ',ji:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',
+    ta:'た',ti:'ち',chi:'ち',tu:'つ',tsu:'つ',te:'て',to:'と', da:'だ',di:'ぢ',du:'づ',de:'で',do:'ど',
+    na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',
+    ha:'は',hi:'ひ',hu:'ふ',fu:'ふ',he:'へ',ho:'ほ', ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ', pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',
+    ma:'ま',mi:'み',mu:'む',me:'め',mo:'も', ya:'や',yu:'ゆ',yo:'よ',
+    ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ', wa:'わ',wo:'を',
+    fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ', ti_:'てぃ', je:'じぇ', she:'しぇ', che:'ちぇ',
+    sha:'しゃ',shu:'しゅ',sho:'しょ', cha:'ちゃ',chu:'ちゅ',cho:'ちょ', ja:'じゃ',ju:'じゅ',jo:'じょ',
+    xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',xtu:'っ',xya:'ゃ',xyu:'ゅ',xyo:'ょ', '-':'ー',
+  };
+  for (const [c, k] of Object.entries({ k:'き',g:'ぎ',s:'し',z:'じ',t:'ち',c:'ち',d:'ぢ',n:'に',h:'ひ',b:'び',p:'ぴ',m:'み',r:'り',j:'じ' }))
+    ['ゃ','ゅ','ょ'].forEach((y, i) => { m[c + 'y' + 'auo'[i]] = k + y; });
+  return m;
+})();
+const MACRON = { 'ā':'aa','ī':'ii','ū':'uu','ē':'ee','ō':'ou','â':'aa','î':'ii','û':'uu','ê':'ee','ô':'ou' };
+// ローマ字をひらがなに。かなにできない文字が残ったら null。partial=true なら末尾の子音だけは無視（入力途中用）
+function toKana(v, partial) {
+  let r = v.toLowerCase().replace(/[āīūēōâîûêô]/g, c => MACRON[c]).replace(/[\s']/g, c => c === "'" ? "'" : '');
+  if (!/^[a-z'\-]+$/.test(r)) return null;
+  let out = '';
+  for (let i = 0; i < r.length;) {
+    const c = r[i];
+    if (c === "'") { i++; continue; }
+    // ん: nn / n' / 母音とyの前以外の n
+    if (c === 'n') {
+      const nx = r[i + 1];
+      if (nx === "'" || nx === 'n' && !'aiueoy'.includes(r[i + 2] || '')) { out += 'ん'; i += 2; continue; } // n' / 末尾・子音の前の nn
+      if (!nx || !'aiueoy'.includes(nx)) { out += 'ん'; i++; continue; } // konnichiwa の最初の n など
+    }
+    // 小さい っ: 同じ子音が続く（tch も）
+    if (c === r[i + 1] && !'aiueon-'.includes(c) || c === 't' && r[i + 1] === 'c') { out += 'っ'; i++; continue; }
+    let hit = null;
+    for (const len of [3, 2, 1]) { const k = r.slice(i, i + len); if (R2K[k]) { hit = k; break; } }
+    if (!hit) {
+      if (partial && /^[a-z]{1,2}$/.test(r.slice(i)) && !/[aiueo]/.test(r.slice(i))) break;
+      return null;
+    }
+    out += R2K[hit]; i += hit.length;
+  }
+  return out || null;
+}
+// かな → ローマ字（ヘボン式、長音はそのまま母音を重ねる）
+const K2R = (() => {
+  const m = {};
+  for (const [r, k] of Object.entries(R2K)) if (!m[k] && !/^x|^(si|ti|tu|hu|zi|di|du|c|ti_)/.test(r) && !(r.length === 3 && r[1] === 'y' && 'sczjt'.includes(r[0]))) m[k] = r;
+  Object.assign(m, { 'し':'shi','ち':'chi','つ':'tsu','ふ':'fu','じ':'ji','ぢ':'ji','づ':'zu','を':'o','ゃ':'ya','ゅ':'yu','ょ':'yo','ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o',
+    'しゃ':'sha','しゅ':'shu','しょ':'sho','ちゃ':'cha','ちゅ':'chu','ちょ':'cho','じゃ':'ja','じゅ':'ju','じょ':'jo','ぢゃ':'ja','ぢゅ':'ju','ぢょ':'jo','てぃ':'ti' });
+  return m;
+})();
+const hira = v => v.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function toRomaji(kana) {
+  const k = hira(kana);
+  let out = '';
+  for (let i = 0; i < k.length;) {
+    if (k[i] === 'っ') { const nx = toRomaji(k.slice(i + 1, i + 3)); out += nx ? (nx.startsWith('ch') ? 't' : nx[0]) : ''; i++; continue; }
+    if (k[i] === 'ん') { out += /^[aiueoy]/.test(toRomaji(k.slice(i + 1, i + 2)) || '') ? "n'" : 'n'; i++; continue; }
+    if (k[i] === 'ー') { out += out.slice(-1); i++; continue; }
+    const two = k.slice(i, i + 2);
+    if (K2R[two]) { out += K2R[two]; i += 2; continue; }
+    out += K2R[k[i]] || k[i]; i++;
+  }
+  return out;
+}
+// 見出し「漢字（かな）」を分ける
+const splitLabel = l => { const m = /^(.*?)（(.*)）$/.exec(l); return m ? [m[1], m[2]] : [l, '']; };
+// 日本語の見出しを、ふりがな（ルビ）とローマ字つきで表示する
+function rubyInto(el, label, show = true) {
+  const [w, r] = splitLabel(label);
+  el.textContent = '';
+  if (!show || !isJa(w)) { el.textContent = label; return; }
+  if (r) { const rb = document.createElement('ruby'); rb.append(w); const rt = document.createElement('rt'); rt.textContent = r; rb.append(rt); el.append(rb); }
+  else el.append(w);
+  const ro = document.createElement('span');
+  ro.className = 'romaji';
+  ro.textContent = toRomaji(r || w);
+  el.append(ro);
+}
+
 // 和英辞書がまだ使えないとき（読み込み中・準備中）は「準備中…」を出して true を返す
 function jmPending(box) {
   loadJm(); // 初回だけ読み込む（読み込み後にもう一度呼ばれる）
@@ -630,7 +716,7 @@ function jmItemJa(e) {
   const li = document.createElement('li');
   const head = document.createElement('div');
   head.className = 'term';
-  head.textContent = e.label;
+  rubyInto(head, e.label);
   const m = document.createElement('span');
   m.className = 'meta';
   m.textContent = e.senses.join(' / ');
@@ -638,6 +724,32 @@ function jmItemJa(e) {
   li.onclick = () => saveLookup(e.label, $('note').value.trim() || jmNote(e), `📖 ${e.label}\n${e.senses.join('\n')}`, true);
   return li;
 }
+// 日本語を学ぶ人の候補: 日本語ならそのまま、ローマ字なら読みで、英語なら英訳から逆に引く
+// 英単語として辞書にあれば英語の結果を先に、なければローマ字の結果を先に出す（go, sake など両方ありえるため）
+function jaCandidates(v, partial, limit = 8) {
+  if (isJa(v)) return jmSearch(v, limit);
+  const kana = toKana(v.trim(), partial);
+  let byKana = kana ? jmSearch(kana, limit) : [];
+  // ローマ字で長音や「は」を書かないことが多いので、tokyo → とうきょう、konnichiwa → こんにちは も試す
+  if (kana && !jmMap.has(kata(kana))) {
+    // お段の音それぞれに「う」を足すかどうかの組み合わせ（最大16通り）
+    const parts = kana.split(/([おこそとのほもよろごぞどぼぽ]|[きしちにひみりぎじびぴ]ょ)(?!う)/);
+    const slots = parts.map((x, j) => j % 2 ? j : -1).filter(j => j > 0).slice(0, 4);
+    const alts = [kana.replace(/わ$/, 'は')];
+    for (let b = 1; b < 1 << slots.length; b++) alts.push(parts.map((x, j) => x + (slots.indexOf(j) >= 0 && b >> slots.indexOf(j) & 1 ? 'う' : '')).join(''));
+    const extra = alts.filter(k => k !== kana && jmMap.has(kata(k))).flatMap(k => jmSearch(k, 3));
+    // ぴったり一致した語を、よく使う語から順に先頭へ
+    const exact = new Set([...extra, ...(jmMap.get(kata(kana)) || [])]);
+    const all = [...extra, ...byKana.filter(e => !extra.includes(e))];
+    byKana = all.map((e, j) => [e, j]).sort((a, b) => (exact.has(b[0]) && b[0].common) - (exact.has(a[0]) && a[0].common) || exact.has(b[0]) - exact.has(a[0]) || a[1] - b[1]).map(x => x[0]);
+  }
+  const byEn = jmReverse(v, limit);
+  const first = lookupDict(v) ? byEn : byKana, second = first === byEn ? byKana : byEn;
+  const out = [...first.slice(0, 5)];
+  for (const e of [...second, ...first.slice(5)]) if (!out.includes(e)) out.push(e);
+  return out.slice(0, limit);
+}
+
 // 英語→日本語（JMdictの英訳から逆に引く）: 英訳がぴったり一致 → その語で始まる の順
 let jmRev = null, jmRevKeys = null, jmRevLast = null;
 const glossKey = g => g.toLowerCase().replace(/\([^)]*\)/g, '').replace(/^to /, '').replace(/\s+/g, ' ').trim();
@@ -776,7 +888,7 @@ $('lookup').onclick = () => {
   if (pair() === 'en-ja') {
     loadJm();
     if (!jmMap) { showSuggest(); $('lookupMsg').textContent = t('loading'); return; }
-    if ((isJa(term) ? jmSearch(term) : jmReverse(term)).length) {
+    if (jaCandidates(term).length) {
       showSuggest();
       $('dictResult').hidden = true;
       $('lookupMsg').textContent = t('pickJa');
@@ -980,7 +1092,7 @@ function renderQuiz() {
   } else {
     const term = document.createElement('div');
     term.className = 'q-term';
-    term.textContent = item.term;
+    rubyInto(term, item.term, subj(item) === 'ja');
     box.append(term);
     const answer = remembered => {
       const next = remembered ? (item.stage || 0) + 1 : 0;
