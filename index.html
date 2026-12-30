@@ -99,6 +99,10 @@
   .qc-title { position: absolute; left: 24px; top: 24px; right: 160px; font-size: 24px; font-weight: 700; line-height: 1.4; }
   .qc-start { position: absolute; left: 24px; bottom: 22px; min-height: 44px; border-radius: 22px; padding: 0 20px; background: #fff; color: var(--navy); display: flex; align-items: center; font-size: 15px; font-weight: 700; }
   .qc-none { position: absolute; left: 24px; right: 24px; bottom: 24px; font-size: 17px; line-height: 1.6; color: var(--navy-sub); white-space: pre-line; }
+  .install { margin: 14px 0 0; text-align: center; }
+  .installbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; color: var(--blue); font-size: 14px; font-weight: 600; }
+  .installbtn:hover { color: var(--blue-hover); }
+  .installhelp { margin: 4px 8px 0; padding: 12px 16px; background: var(--card); border-radius: 18px; font-size: 14px; color: var(--sub); text-align: left; white-space: pre-line; }
   .quizcard.zero .st { opacity: .25; height: 150px; }
   .quizcard.zero .s4 { display: none; }
   .qc-title, .qc-start, .qc-none { z-index: 1; }
@@ -249,6 +253,10 @@
   <span id="quizStart" class="qc-start"></span>
   <span id="quizNone" class="qc-none"></span>
 </button>
+<div class="install" id="installWrap" hidden>
+  <button id="installBtn" type="button" class="installbtn" aria-expanded="false" aria-controls="installHelp"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10"></path></svg><span data-t="installBtn"></span></button>
+  <p id="installHelp" class="installhelp" hidden></p>
+</div>
 </section>
 
 <section id="viewQuiz" class="view quizview" hidden>
@@ -321,7 +329,7 @@ const TEXT = {
     preparing: '辞書を準備中…（初回のみ少し時間がかかります）',
     due: n => `今日の出題 ${n}件 ▶`,
     nextTomorrow: n => `明日 ${n}件 出題予定です`,
-    noQuizToday: '今日の出題はありません', unknownWord: '知らなかった言葉', todayQuiz: '今日の出題', quizStart: 'はじめる', quizContinue: 'つづける', close: '閉じる', clearInput: '入力を消す',
+    installBtn: 'アプリとして追加', installIos: 'Safariの共有ボタン（□に↑）→「ホーム画面に追加」を選んでください。', installOther: 'ブラウザのメニュー（⋮）→「アプリをインストール」または「ホーム画面に追加」を選んでください。', noQuizToday: '今日の出題はありません', unknownWord: '知らなかった言葉', todayQuiz: '今日の出題', quizStart: 'はじめる', quizContinue: 'つづける', close: '閉じる', clearInput: '入力を消す',
     qEn: 'この意味の英語は？', qJa: 'この意味の日本語は？', qEs: 'この意味のスペイン語は？', qWord: 'この意味の言葉は？', qRev: 'この言葉の意味は？',
     noMeaning: '意味の記録がありません（記録画面で追加できます）',
     savedHint: w => `${w}、ヒントを見て記録`, savedNo: w => `${w}に記録`,
@@ -371,7 +379,7 @@ const TEXT = {
     preparing: 'Preparing the dictionary… (first time only)',
     due: n => `${n} to review today ▶`,
     nextTomorrow: n => `${n} to review tomorrow`,
-    noQuizToday: 'Nothing to review today', unknownWord: "A word you didn't know", todayQuiz: "Today's review", quizStart: 'Start', quizContinue: 'Continue', close: 'Close', clearInput: 'Clear',
+    installBtn: 'Add as app', installIos: 'In Safari, tap Share (□ with ↑), then "Add to Home Screen".', installOther: 'Open the browser menu (⋮), then "Install app" or "Add to Home screen".', noQuizToday: 'Nothing to review today', unknownWord: "A word you didn't know", todayQuiz: "Today's review", quizStart: 'Start', quizContinue: 'Continue', close: 'Close', clearInput: 'Clear',
     qEn: "What's the English for this?", qJa: "What's the Japanese for this?", qEs: "What's the Spanish for this?", qWord: "What's the word for this?", qRev: 'What does this mean?',
     noMeaning: 'No meaning saved yet (you can add one in Records)',
     savedHint: w => `${w}, saved with a hint`, savedNo: w => `${w}, saved`,
@@ -418,7 +426,7 @@ const TEXT = {
     knew: d => `I knew it (in ${d} days)`, graduate: 'I knew it (graduate)', forgot: d => `I forgot (in ${d} day)`,
   },
   es: {
-    noQuizToday: 'No hay repaso hoy', unknownWord: 'Una palabra que no sabías', todayQuiz: 'Repaso de hoy', quizStart: 'Empezar', quizContinue: 'Continuar', close: 'Cerrar', clearInput: 'Borrar',
+    installBtn: 'Añadir como app', installIos: 'En Safari, toca Compartir (□ con ↑) y luego "Añadir a pantalla de inicio".', installOther: 'Abre el menú del navegador (⋮) y elige "Instalar app" o "Añadir a pantalla de inicio".', noQuizToday: 'No hay repaso hoy', unknownWord: 'Una palabra que no sabías', todayQuiz: 'Repaso de hoy', quizStart: 'Empezar', quizContinue: 'Continuar', close: 'Cerrar', clearInput: 'Borrar',
     qEn: '¿Cómo se dice en inglés?', qJa: '¿Cómo se dice en japonés?', qEs: '¿Cómo se dice en español?', qWord: '¿Cuál es la palabra?', qRev: '¿Qué significa esto?',
     noMeaning: 'Aún no hay significado (puedes agregarlo en Registros)',
     savedHint: w => `${w}, guardada con pista`, savedNo: w => `${w}, guardada`,
@@ -1426,10 +1434,31 @@ function renderQuiz() {
   }
 }
 
-document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); });
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); if (!$('installHelp').hidden) $('installHelp').textContent = t(isIos ? 'installIos' : 'installOther'); });
+// アプリとして追加（すでにアプリで開いているときは出さない）
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function updateInstall() { $('installWrap').hidden = isStandalone(); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; $('installWrap').hidden = true; });
+$('installBtn').onclick = async () => {
+  const help = $('installHelp');
+  if (installEvt) {
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => null);
+    installEvt = null;
+    if (r && r.outcome === 'accepted') $('installWrap').hidden = true;
+    return;
+  }
+  help.textContent = t(isIos ? 'installIos' : 'installOther');
+  help.hidden = !help.hidden;
+  $('installBtn').setAttribute('aria-expanded', String(!help.hidden));
+};
 applyLang();
 render();
 showView();
+updateInstall();
 if (!localStorage.getItem(SUBJ_KEY) && !items.length) showWelcome();
 
 // オフライン対応と更新のお知らせ（https か localhost で開いたときだけ有効）
