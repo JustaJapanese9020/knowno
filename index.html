@@ -362,7 +362,7 @@ const TEXT = {
     emptyList: '調べた言葉がここに並びます', licenseTitle: '内蔵辞書とライセンス', mainNav: 'メイン', more: 'その他の操作', noNoteShort: '意味が未入力',
     created: d => `${d} 記録`, fontLicense: '書体：Instrument Sans（© The Instrument Sans Project Authors、SIL Open Font License 1.1）',
     s_en: '英語', s_ja: '日本語', s_es: 'スペイン語', subjectLabel: '学ぶもの：', addSubject: '＋ 分野を追加（仕事・資格など）', newSubject: '分野の名前（例：仕事、IT用語）',
-    dictSoon: 'この組み合わせの辞書は準備中です（記録・出題はできます）', pickJa: '下の候補から日本語を選んでください（タップで記録）',
+    dictSoon: 'この組み合わせの辞書は準備中です（記録・出題はできます）', pickEs: '下の候補からスペイン語を選んでください（タップで記録）', pickJa: '下の候補から日本語を選んでください（タップで記録）',
     welcomeTitle: 'knowno へようこそ', welcomeLang: 'あなたの言語', welcomeSubj: '学びたいもの', start: 'はじめる',
     sumTitle: '直近30日', sumNew: 'わからなかった', sumKnew: '覚えてた', sumAgain: '調べ直し',
     filtering: l => `「${l}」の語`, filterOff: '解除',
@@ -377,8 +377,8 @@ const TEXT = {
     exportJson: 'バックアップを保存（JSON）', importJson: 'バックアップから復元', exportCsv: 'Anki用CSVを保存',
     quizTitle: '出題（ヒントあり・前日以前の記録）', onlyHinted: 'ヒントありのみ表示',
     updateMsg: '新しい版があります', updateBtn: '更新する',
-    footer: '内蔵辞書：英和 EJDict-hand（CC0 / パブリックドメイン）／和英 <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>（© EDRDG、<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）',
-    loading: '和英辞書を読み込み中です。少し待ってからもう一度押してください',
+    footer: '内蔵辞書：英和 EJDict-hand（CC0 / パブリックドメイン）／和英・和西 <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>（英語版・スペイン語版、© EDRDG、<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）／西英 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>（CC BY-SA、<a href="https://github.com/doozan/spanish_data" target="_blank" rel="noopener">doozan/spanish_data</a> で整形）／スペイン語の頻度・語形 <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a>（CC BY-SA 3.0）',
+    loading: '辞書を読み込み中です。少し待ってからもう一度押してください',
     count: (n, h) => `${n}件 / ヒントあり ${h}件`,
     empty: 'まだ記録がありません',
     noNote: '意味が未入力（タップで入力）・',
@@ -412,7 +412,7 @@ const TEXT = {
     emptyList: 'Words you look up will appear here', licenseTitle: 'Dictionaries & licenses', mainNav: 'Main', more: 'More actions', noNoteShort: 'No meaning yet',
     created: d => `saved ${d}`, fontLicense: 'Typeface: Instrument Sans (© The Instrument Sans Project Authors, SIL Open Font License 1.1)',
     s_en: 'English', s_ja: 'Japanese', s_es: 'Spanish', subjectLabel: 'Studying:', addSubject: '+ Add a topic (work, exams…)', newSubject: 'Topic name (e.g. Work, IT terms)',
-    dictSoon: 'The dictionary for this combination is coming soon (you can still save and review)', pickJa: 'Pick the Japanese word below (tap to save)',
+    dictSoon: 'The dictionary for this combination is coming soon (you can still save and review)', pickEs: 'Pick the Spanish word below (tap to save)', pickJa: 'Pick the Japanese word below (tap to save)',
     welcomeTitle: 'Welcome to knowno', welcomeLang: 'Your language', welcomeSubj: 'What do you want to learn?', start: 'Start',
     sumTitle: 'Last 30 days', sumNew: "didn't know", sumKnew: 'knew it', sumAgain: 'looked up again',
     filtering: l => `Words: ${l}`, filterOff: 'Clear',
@@ -427,8 +427,8 @@ const TEXT = {
     exportJson: 'Save backup (JSON)', importJson: 'Restore from backup', exportCsv: 'Save CSV for Anki',
     quizTitle: 'Review (hinted items from before today)', onlyHinted: 'Show hinted only',
     updateMsg: 'A new version is available', updateBtn: 'Update',
-    footer: 'Built-in dictionaries: English→Japanese EJDict-hand (CC0 / public domain) / Japanese→English <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (© EDRDG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)',
-    loading: 'Loading the Japanese→English dictionary. Please try again in a moment',
+    footer: 'Built-in dictionaries: English→Japanese EJDict-hand (CC0 / public domain) / Japanese→English / Japanese→Spanish <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (English and Spanish editions, © EDRDG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) / Spanish→English <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA, formatted by <a href="https://github.com/doozan/spanish_data" target="_blank" rel="noopener">doozan/spanish_data</a>) / Spanish frequency and word forms <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 3.0)',
+    loading: 'Loading the dictionary. Please try again in a moment',
     count: (n, h) => `${n} items / ${h} hinted`,
     empty: 'No records yet',
     noNote: 'No meaning yet (tap to add) · ',
@@ -459,7 +459,7 @@ const TEXT = {
     emptyList: 'Aquí aparecerán las palabras que busques', licenseTitle: 'Diccionarios y licencias', mainNav: 'Principal', more: 'Más acciones', noNoteShort: 'Sin significado',
     created: d => `guardada el ${d}`, fontLicense: 'Tipografía: Instrument Sans (© The Instrument Sans Project Authors, SIL Open Font License 1.1)',
     s_en: 'Inglés', s_ja: 'Japonés', s_es: 'Español', subjectLabel: 'Aprendiendo:', addSubject: '+ Agregar un tema (trabajo, exámenes…)', newSubject: 'Nombre del tema (ej.: Trabajo, términos de TI)',
-    dictSoon: 'El diccionario para esta combinación llegará pronto (ya puedes guardar y repasar)', pickJa: 'Elige la palabra en japonés (toca para guardar)',
+    dictSoon: 'El diccionario para esta combinación llegará pronto (ya puedes guardar y repasar)', pickEs: 'Elige la palabra en español (toca para guardar)', pickJa: 'Elige la palabra en japonés (toca para guardar)',
     welcomeTitle: 'Bienvenido a knowno', welcomeLang: 'Tu idioma', welcomeSubj: '¿Qué quieres aprender?', start: 'Empezar',
     preparing: 'Preparando el diccionario… (solo la primera vez)',
     due: n => `${n} para repasar hoy ▶`,
@@ -477,7 +477,7 @@ const TEXT = {
     exportJson: 'Guardar copia (JSON)', importJson: 'Restaurar copia', exportCsv: 'Guardar CSV para Anki',
     quizTitle: 'Repaso (con pista, de días anteriores)', onlyHinted: 'Solo con pista',
     updateMsg: 'Hay una nueva versión', updateBtn: 'Actualizar',
-    footer: 'Diccionarios: inglés→japonés EJDict-hand (CC0 / dominio público) / japonés <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (© EDRDG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)',
+    footer: 'Diccionarios: inglés→japonés EJDict-hand (CC0 / dominio público) / japonés→inglés / japonés→español <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> (ediciones en inglés y español, © EDRDG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) / español→inglés <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA, formateado por <a href="https://github.com/doozan/spanish_data" target="_blank" rel="noopener">doozan/spanish_data</a>) / frecuencia y formas del español <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 3.0)',
     loading: 'Cargando el diccionario. Inténtalo de nuevo en un momento',
     count: (n, h) => `${n} palabras / ${h} con pista`,
     empty: 'Todavía no hay registros',
@@ -558,9 +558,10 @@ function pair() {
   if (subject === 'ja') return lang === 'es' ? 'es-ja' : 'en-ja';
   return lang === 'en' ? 'en-es' : 'ja-es';
 }
-const READY = ['ja-en', 'en-ja'];
+const READY = ['ja-en', 'en-ja', 'es-ja', 'ja-es', 'en-es', 'es-en'];
 function applyMode() {
   const p = pair();
+  jm = p === 'es-ja' || p === 'ja-es' ? JMS.es : JMS.en;
   $('lookup').hidden = !READY.includes(p);
   $('modeMsg').hidden = !p || READY.includes(p);
   $('modeMsg').textContent = t('dictSoon');
@@ -856,7 +857,9 @@ function showSuggest() {
   const v = $('term').value;
   box.innerHTML = '';
   if (!v.trim() || !READY.includes(pair())) { box.hidden = true; return; }
-  if (pair() === 'en-ja') {
+  const p = pair();
+  if (['ja-es', 'en-es', 'es-en'].includes(p)) return esSuggestBox(box, v, p);
+  if (p === 'en-ja' || p === 'es-ja') {
     // 日本語を学ぶ人: 日本語でも英語でも入力でき、候補は日本語の見出し（タップで日本語を記録）
     if (jmPending(box)) return;
     const jm = jaCandidates(v, true);
@@ -973,14 +976,14 @@ function rubyInto(el, label, show = true) {
 // 和英辞書がまだ使えないとき（読み込み中・準備中）は「準備中…」を出して true を返す
 function jmPending(box) {
   loadJm(); // 初回だけ読み込む（読み込み後にもう一度呼ばれる）
-  if (jmMap || jmState === 'none') return false;
+  if (jm.map || jm.state === 'none') return false;
   const li = document.createElement('li');
   li.className = 'meta';
   li.textContent = t('preparing');
   box.append(li);
   box.hidden = false;
   // 準備（索引づくり）は表示が出てから行う
-  if (jmState === 'ready') setTimeout(() => { if (!ensureJm()) jmState = 'none'; showSuggest(); }, 30);
+  if (jm.state === 'ready') setTimeout(() => { if (!ensureJm()) jm.state = 'none'; showSuggest(); }, 30);
   return true;
 }
 const jmNote = e => e.senses.slice(0, 2).join(' / ').slice(0, 80);
@@ -1004,76 +1007,79 @@ function jaCandidates(v, partial, limit = 8) {
   const kana = toKana(v.trim(), partial);
   let byKana = kana ? jmSearch(kana, limit) : [];
   // ローマ字で長音や「は」を書かないことが多いので、tokyo → とうきょう、konnichiwa → こんにちは も試す
-  if (kana && !jmMap.has(kata(kana))) {
+  if (kana && !jm.map.has(kata(kana))) {
     // お段の音それぞれに「う」を足すかどうかの組み合わせ（最大16通り）
     const parts = kana.split(/([おこそとのほもよろごぞどぼぽ]|[きしちにひみりぎじびぴ]ょ)(?!う)/);
     const slots = parts.map((x, j) => j % 2 ? j : -1).filter(j => j > 0).slice(0, 4);
     const alts = [kana.replace(/わ$/, 'は')];
     for (let b = 1; b < 1 << slots.length; b++) alts.push(parts.map((x, j) => x + (slots.indexOf(j) >= 0 && b >> slots.indexOf(j) & 1 ? 'う' : '')).join(''));
-    const extra = alts.filter(k => k !== kana && jmMap.has(kata(k))).flatMap(k => jmSearch(k, 3));
+    const extra = alts.filter(k => k !== kana && jm.map.has(kata(k))).flatMap(k => jmSearch(k, 3));
     // ぴったり一致した語を、よく使う語から順に先頭へ
-    const exact = new Set([...extra, ...(jmMap.get(kata(kana)) || [])]);
+    const exact = new Set([...extra, ...(jm.map.get(kata(kana)) || [])]);
     const all = [...extra, ...byKana.filter(e => !extra.includes(e))];
     byKana = all.map((e, j) => [e, j]).sort((a, b) => (exact.has(b[0]) && b[0].common) - (exact.has(a[0]) && a[0].common) || exact.has(b[0]) - exact.has(a[0]) || a[1] - b[1]).map(x => x[0]);
   }
   const byEn = jmReverse(v, limit);
-  const first = lookupDict(v) ? byEn : byKana, second = first === byEn ? byKana : byEn;
+  const first = (jm === JMS.en ? lookupDict(v) : jm.rev && jm.rev.has(glossKey(v))) ? byEn : byKana, second = first === byEn ? byKana : byEn;
   const out = [...first.slice(0, 5)];
   for (const e of [...second, ...first.slice(5)]) if (!out.includes(e)) out.push(e);
   return out.slice(0, limit);
 }
 
 // 英語→日本語（JMdictの英訳から逆に引く）: 英訳がぴったり一致 → その語で始まる の順
-let jmRev = null, jmRevKeys = null, jmRevLast = null;
-const glossKey = g => g.toLowerCase().replace(/\([^)]*\)/g, '').replace(/^to /, '').replace(/\s+/g, ' ').trim();
-function jmReverse(term, limit = 8) {
+const fold = v => v.normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]/g, '').normalize('NFC'); // ñ は残す
+const glossKey = g => fold(g.toLowerCase()).replace(/\([^)]*\)/g, '').replace(/^to /, '').replace(/\s+/g, ' ').trim();
+function jmReverse(term, limit = 8, exactOnly = false) {
   const q = glossKey(term);
   if (!q || !ensureJm()) return [];
-  if (!jmRev) {
+  if (!jm.rev) {
     // 英訳ごとに「何番目の意味の、何番目の訳か」と、その意味の訳の数を覚えておく（先頭の訳・訳が少ない意味ほど中心的）
-    jmRev = new Map(); jmRevLast = new Map();
-    for (const e of jmEntries) e.senses.forEach((sense, si) => {
+    jm.rev = new Map(); jm.revLast = new Map();
+    for (const e of jm.entries) e.senses.forEach((sense, si) => {
       const gs = sense.split('; ');
       gs.forEach((g, gi) => {
         const k = glossKey(g);
         if (!k) return;
-        if (!jmRev.has(k)) jmRev.set(k, []);
-        const l = jmRev.get(k);
+        if (!jm.rev.has(k)) jm.rev.set(k, []);
+        const l = jm.rev.get(k);
         const x = { e, si, gi, n: gs.length, p: /\(/.test(g) ? 1 : 0, v: /^to /i.test(g) ? 1 : 0, kt: /^[\u30a0-\u30ff]+$/.test(e.label) ? 1 : 0, sx: 0 };
         if (!l.some(y => y.e === e)) l.push(x);
         // 2語以上の訳は最後の語でも引けるように（railway station → station）
         const last = k.split(' ').pop();
         if (last !== k) {
-          if (!jmRevLast.has(last)) jmRevLast.set(last, []);
-          const m = jmRevLast.get(last);
+          if (!jm.revLast.has(last)) jm.revLast.set(last, []);
+          const m = jm.revLast.get(last);
           if (!m.some(y => y.e === e)) m.push({ ...x, sx: 1 });
         }
       });
     });
-    jmRevKeys = [...jmRev.keys()].sort();
+    jm.revKeys = [...jm.rev.keys()].sort();
   }
   // 英和辞書(EJDict)の訳に出てくる語を優先（出てくる順）。JMdictだけでは使用頻度がわからないため
-  const ej = lookupDict(term);
+  const ej = jm === JMS.en ? lookupDict(term) : null;
   const ejParts = ej ? senses(ej.meaning).map(kata) : [];
   const ejPos = e => { const [h, r] = e.label.replace('）', '').split('（'); const i = ejParts.findIndex(x => x === kata(h) || (r && x === kata(r))); return i < 0 ? 999 : i; };
   // 動詞（to ～）かどうかを入力に合わせる
   const wantV = /^to /i.test(term.trim()) ? 1 : 0;
   // よく使う語 → 英和辞書に出てくる → 訳の位置が前 → 品詞が合う → 補足（括弧）なし → カタカナ語より和語・漢語 → 意味の番号が前 → 訳が少ない → 辞書の順
-  const rank = l => l.map(x => ({ ...x, ep: ejPos(x.e), vm: x.v === wantV ? 0 : 1 })).sort((a, b) => (b.e.common - a.e.common) || a.ep - b.ep || a.sx - b.sx || a.gi - b.gi || a.vm - b.vm || a.p - b.p || a.kt - b.kt || a.si - b.si || a.n - b.n || a.e.order - b.e.order).map(x => x.e);
+  // スペイン語版: よく使う語 → 英和辞書の訳によく出てくる語 → 補足（括弧）なし → 訳の位置が前 → 意味の番号が前 → 訳が少ない → カタカナ語より和語・漢語
+  const rankEs = l => l.slice().sort((a, b) => (b.e.common - a.e.common) || b.e.freq - a.e.freq || a.p - b.p || a.sx - b.sx || a.gi - b.gi || a.si - b.si || a.n - b.n || a.kt - b.kt || a.e.order - b.e.order).map(x => x.e);
+  const rankEn = l => l.map(x => ({ ...x, ep: ejPos(x.e), vm: x.v === wantV ? 0 : 1 })).sort((a, b) => (b.e.common - a.e.common) || a.ep - b.ep || a.sx - b.sx || a.gi - b.gi || a.vm - b.vm || a.p - b.p || a.kt - b.kt || a.si - b.si || a.n - b.n || a.e.order - b.e.order).map(x => x.e);
+  const rank = jm === JMS.en ? rankEn : rankEs;
   // ぴったり一致に、最後の語が一致するもの（英和辞書に出てくる語だけ）を足す
-  const exact = jmRev.get(q) || [];
-  const out = rank([...exact, ...(jmRevLast.get(q) || []).filter(x => !exact.some(y => y.e === x.e) && ejPos(x.e) < 999)]);
-  if (out.length < limit) {
-    let lo = 0, hi = jmRevKeys.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; jmRevKeys[mid] < q ? lo = mid + 1 : hi = mid; }
+  const exact = jm.rev.get(q) || [];
+  const out = rank([...exact, ...(jm.revLast.get(q) || []).filter(x => !exact.some(y => y.e === x.e) && ejPos(x.e) < 999)]);
+  if (out.length < limit && !exactOnly) {
+    let lo = 0, hi = jm.revKeys.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; jm.revKeys[mid] < q ? lo = mid + 1 : hi = mid; }
     const more = [];
-    for (let i = lo; i < jmRevKeys.length && more.length < 200 && jmRevKeys[i].startsWith(q + ' '); i++) more.push(...jmRev.get(jmRevKeys[i]));
+    for (let i = lo; i < jm.revKeys.length && more.length < 200 && jm.revKeys[i].startsWith(q + ' '); i++) more.push(...jm.rev.get(jm.revKeys[i]));
     for (const e of rank(more)) if (!out.includes(e)) out.push(e);
   }
   return out.slice(0, limit);
 }
 
-// 和英辞書の1件: 見出し（よみ）と、タップできる英訳の一覧
+// 和英（和西）辞書の1件: 見出し（よみ）と、タップできる訳の一覧
 function jmItem(e) {
   const li = document.createElement('li');
   const head = document.createElement('div');
@@ -1099,35 +1105,39 @@ function jmItem(e) {
 }
 
 // 和英辞書(JMdict): 日本語を初めて入れたときに読み込み、見出し（漢字・かな）で引けるようにする
-let jmState = 'none', jmMap = null, jmKeys = null, jmEntries = [];
+// 英語版（和英）とスペイン語版。どちらを使うかは辞書の組み合わせで決まる（applyMode）
+const JMS = { en: { src: 'dict/jmdict.js', g: 'JMDICT' }, es: { src: 'dict/jmdict_es.js', g: 'JMDICT_ES' } };
+for (const j of Object.values(JMS)) Object.assign(j, { state: 'none', map: null, keys: null, entries: [], rev: null, revKeys: null, revLast: null });
+let jm = JMS.en;
 function loadJm() {
-  if (jmState !== 'none') return;
-  jmState = 'loading';
+  if (jm.state !== 'none') return;
+  jm.state = 'loading';
   const sc = document.createElement('script');
-  sc.src = 'dict/jmdict.js';
-  sc.onload = () => { jmState = 'ready'; showSuggest(); };
-  sc.onerror = () => { jmState = 'none'; };
+  const j = jm;
+  sc.src = j.src;
+  sc.onload = () => { j.state = 'ready'; showSuggest(); };
+  sc.onerror = () => { j.state = 'none'; };
   document.head.append(sc);
 }
 function ensureJm() {
-  if (jmMap) return true;
-  if (!window.JMDICT) return false;
-  jmMap = new Map();
-  const lines = window.JMDICT.split('\n');
+  if (jm.map) return true;
+  if (!window[jm.g]) return false;
+  jm.map = new Map();
+  const lines = window[jm.g].split('\n');
   lines.forEach((line, i) => {
-    const [heads, means, common] = line.split('\t');
+    const [heads, means, common, freq] = line.split('\t');
     const [kanji, kana] = heads.split('|');
     const ks = kanji ? kanji.split(',') : [], rs = kana ? kana.split(',') : [];
-    const e = { label: ks.length ? `${ks[0]}（${rs[0]}）` : rs[0], senses: means.split(' / '), common: !!common, order: i };
-    jmEntries.push(e);
+    const e = { label: ks.length ? `${ks[0]}（${rs[0]}）` : rs[0], senses: means.split(' / '), common: !!common, freq: +freq || 0, order: i };
+    jm.entries.push(e);
     for (const h of [...ks, ...rs]) {
       const k = kata(h);
-      if (!jmMap.has(k)) jmMap.set(k, []);
-      jmMap.get(k).push(e);
+      if (!jm.map.has(k)) jm.map.set(k, []);
+      jm.map.get(k).push(e);
     }
   });
-  jmKeys = [...jmMap.keys()].sort();
-  window.JMDICT = null; // 元の文字列は不要なので解放
+  jm.keys = [...jm.map.keys()].sort();
+  window[jm.g] = null; // 元の文字列は不要なので解放
   return true;
 }
 // 見出しがぴったり一致 → 前方一致 の順に最大8件（それぞれ、よく使う語・短い語を優先）
@@ -1136,18 +1146,240 @@ function jmSearch(term, limit = 8) {
   if (!q || !ensureJm()) return [];
   const out = [], seen = new Set();
   const add = list => list.forEach(e => { if (!seen.has(e)) { seen.add(e); out.push(e); } });
-  add([...(jmMap.get(q) || [])].sort((a, b) => a.order - b.order));
+  add([...(jm.map.get(q) || [])].sort((a, b) => a.order - b.order));
   if (out.length < limit) {
-    let lo = 0, hi = jmKeys.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; jmKeys[mid] < q ? lo = mid + 1 : hi = mid; }
+    let lo = 0, hi = jm.keys.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; jm.keys[mid] < q ? lo = mid + 1 : hi = mid; }
     const more = [];
-    for (let i = lo; i < jmKeys.length && more.length < 300 && jmKeys[i].startsWith(q); i++) if (jmKeys[i] !== q) more.push([jmKeys[i].length, jmMap.get(jmKeys[i])]);
+    for (let i = lo; i < jm.keys.length && more.length < 300 && jm.keys[i].startsWith(q); i++) if (jm.keys[i] !== q) more.push([jm.keys[i].length, jm.map.get(jm.keys[i])]);
     more.sort((a, b) => a[0] - b[0]);
     const flat = more.flatMap(([, l]) => l);
     flat.sort((a, b) => (b.common - a.common) || 0);
     add(flat);
   }
   return out.slice(0, limit);
+}
+
+// 西英辞書（Wiktionary）: スペイン語の見出し → 英語の意味。逆に英語 → スペイン語も引ける
+const ES = { state: 'none', map: null, fmap: null, keys: null, forms: null, rev: null, revKeys: null };
+function loadEs() {
+  if (ES.state !== 'none') return;
+  ES.state = 'loading';
+  const sc = document.createElement('script');
+  sc.src = 'dict/es_en.js';
+  sc.onload = () => { ES.state = 'ready'; showSuggest(); };
+  sc.onerror = () => { ES.state = 'none'; };
+  document.head.append(sc);
+}
+function ensureEs() {
+  if (ES.map) return true;
+  if (!window.ESEN) return false;
+  ES.map = new Map(); ES.fmap = new Map();
+  window.ESEN.split('\n').forEach((line, i) => {
+    const [w, sn, r] = line.split('\t');
+    const e = { word: w, senses: sn.split(' / '), rank: +r || 999999, order: i };
+    const k = w.toLowerCase();
+    if (!ES.map.has(k)) ES.map.set(k, e);
+    const f = fold(k);
+    if (!ES.fmap.has(f)) ES.fmap.set(f, []);
+    ES.fmap.get(f).push(e);
+  });
+  ES.keys = [...ES.fmap.keys()].sort();
+  ES.forms = new Map();
+  for (const line of window.ESFORMS.split('\n')) {
+    const [f, ls] = line.split('\t');
+    const l = ls.split(',');
+    ES.forms.set(f.toLowerCase(), l);
+    if (!ES.forms.has(fold(f.toLowerCase()))) ES.forms.set(fold(f.toLowerCase()), l);
+  }
+  window.ESEN = window.ESFORMS = null;
+  return true;
+}
+const esGet = k => ES.map.get(k) || (ES.fmap.get(fold(k)) || [])[0];
+// スペイン語の語を引く: そのまま → 語形の表（hablo → hablar）→ 複数形・女性形を外す（アクセントの有無は問わない）
+function esLookup(term) {
+  if (!ensureEs()) return null;
+  const k = term.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!k) return null;
+  let e = esGet(k);
+  if (!e) { const ls = ES.forms.get(k) || ES.forms.get(fold(k)); if (ls) e = ls.map(esGet).filter(Boolean).sort((a, b) => a.rank - b.rank)[0]; }
+  if (!e) for (const x of [k.replace(/ces$/, 'z'), k.replace(/es$/, ''), k.replace(/s$/, ''), k.replace(/as?$/, 'o')]) if (x !== k && (e = esGet(x))) break;
+  // 「→ estás」のような別の形への案内なら、その語を引く
+  if (e && e.senses.length === 1 && e.senses[0].startsWith('→ ')) e = esGet(e.senses[0].slice(2).toLowerCase()) || e;
+  return e || null;
+}
+// 入力で始まるスペイン語（よく使う語・短い語から）
+function esSuggest(term, limit = 8) {
+  const q = fold(term.trim().toLowerCase().replace(/\s+/g, ' '));
+  if (!q || !ensureEs()) return [];
+  let lo = 0, hi = ES.keys.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; ES.keys[mid] < q ? lo = mid + 1 : hi = mid; }
+  const out = [];
+  for (let i = lo; i < ES.keys.length && out.length < 400 && ES.keys[i].startsWith(q); i++) out.push(...ES.fmap.get(ES.keys[i]));
+  const ex = esLookup(term);
+  if (ex && !out.includes(ex)) out.push(ex); // hablo → hablar のような活用形
+  out.sort((a, b) => (b === ex) - (a === ex) || a.rank - b.rank || a.word.length - b.word.length);
+  const seen = new Set();
+  return out.filter(e => !e.senses[0].startsWith('→ ') && !seen.has(e.word.toLowerCase()) && seen.add(e.word.toLowerCase())).slice(0, limit);
+}
+// 意味の先頭の (Mexico, slang) などを分ける
+const esTag = sn => { const m = /^\(([^)]*)\) /.exec(sn); return m ? [m[1], sn.slice(m[0].length)] : ['', sn]; };
+const enKey = g => g.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/[!?¡¿."“”]/g, '').replace(/^to /, '').replace(/\s+/g, ' ').trim();
+// 英語 → スペイン語: 主な意味が一致 → よく使う語 → 訳の位置が前 の順。下品・侮辱的な意味は後ろ
+function enToEs(term, limit = 8) {
+  const q = enKey(term);
+  if (!q || !ensureEs()) return [];
+  if (!ES.rev) {
+    ES.rev = new Map();
+    for (const e of ES.map.values()) e.senses.forEach((sn, si) => {
+      if (sn.startsWith('→ ')) return;
+      const [tg, body] = esTag(sn);
+      const gs = body.replace(/\([^)]*\)/g, '').split(/\s*[;,]\s*/);
+      const bad = /vulgar|offensive|derogatory/.test(tg) ? 1 : 0;
+      gs.forEach((g, gi) => {
+        const k = enKey(g);
+        if (!k || k.length > 40) return;
+        if (!ES.rev.has(k)) ES.rev.set(k, []);
+        const l = ES.rev.get(k);
+        if (!l.some(x => x.e === e)) l.push({ e, si, gi, bad, reg: tg ? 1 : 0 });
+      });
+    });
+    ES.revKeys = [...ES.rev.keys()].sort();
+  }
+  const rank = l => l.slice().sort((a, b) => a.bad - b.bad || (a.si > 0) - (b.si > 0) || a.e.rank - b.e.rank || a.gi - b.gi || a.reg - b.reg || a.si - b.si || a.e.order - b.e.order).map(x => x.e);
+  const out = rank(ES.rev.get(q) || []);
+  if (out.length < limit) {
+    let lo = 0, hi = ES.revKeys.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; ES.revKeys[mid] < q ? lo = mid + 1 : hi = mid; }
+    const more = [];
+    for (let i = lo; i < ES.revKeys.length && more.length < 200 && ES.revKeys[i].startsWith(q + ' '); i++) more.push(...ES.rev.get(ES.revKeys[i]));
+    for (const e of rank(more)) if (!out.includes(e)) out.push(e);
+  }
+  return out.slice(0, limit);
+}
+// 入力で始まる英単語（スペイン語の訳があるもの。よく使う訳がある語から）
+function enSuggest(term, limit = 5) {
+  const q = enKey(term);
+  if (!q || !ensureEs()) return [];
+  enToEs(q, 1);
+  let lo = 0, hi = ES.revKeys.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; ES.revKeys[mid] < q ? lo = mid + 1 : hi = mid; }
+  const out = [];
+  for (let i = lo; i < ES.revKeys.length && out.length < 300 && ES.revKeys[i].startsWith(q); i++) {
+    const k = ES.revKeys[i], best = Math.min(...ES.rev.get(k).filter(x => !x.bad).map(x => x.e.rank));
+    if (best < 999999) out.push([k === q ? -1 : best, k]);
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length).slice(0, limit).map(x => x[1]);
+}
+// 意味の要約（記録の意味の欄用）
+const esShort = e => e.senses.filter(x => !x.startsWith('→ ')).slice(0, 2).join(' / ').slice(0, 80);
+const esDetail = e => `📖 ${e.word}\n${e.senses.join('\n')}`;
+// 英語の訳をタップできる形に（括弧の補足と地域の印は外す）
+const esGlosses = e => [...new Set(e.senses.filter(x => !x.startsWith('→ ')).slice(0, 3).flatMap(x => esTag(x)[1].replace(/\([^)]*\)/g, '').split(/\s*[;,]\s*/)).map(x => x.replace(/^to /, '').trim()).filter(x => x && x.length <= 30))].slice(0, 6);
+// スペイン語の語に合う日本語（和西辞書を逆に引く）
+const jaOfEs = (w, n = 5) => jm === JMS.es && jm.map ? jmReverse(w, n, true) : [];
+const jaLabels = l => [...new Set(l.map(e => splitLabel(e.label)[0]))].slice(0, 3).join('、');
+// 候補の1行: 見出しと説明。タップで fn
+function plainItem(word, meta, fn) {
+  const li = document.createElement('li');
+  const w = document.createElement('div');
+  w.className = 'term';
+  w.textContent = word;
+  const m = document.createElement('span');
+  m.className = 'meta';
+  m.textContent = meta;
+  li.append(w, m);
+  li.onclick = fn;
+  return li;
+}
+// スペイン語の見出しと、タップできる英訳（タップで英語を記録、意味の欄はスペイン語）
+function esChipsItem(e) {
+  const li = document.createElement('li');
+  const head = document.createElement('div');
+  head.className = 'term';
+  head.textContent = e.word;
+  const chips = document.createElement('div');
+  chips.className = 'chips';
+  for (const g of esGlosses(e)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = g;
+    b.onclick = ev => { ev.stopPropagation(); saveLookup(g, e.word, esDetail(e), true); };
+    chips.append(b);
+  }
+  li.append(head, chips);
+  return li;
+}
+// 辞書の読み込みを待つ間は「準備中…」を出して true を返す
+function esPending(box, needJm) {
+  loadEs(); if (needJm) loadJm();
+  const wJ = needJm && !jm.map && jm.state !== 'none', wE = !ES.map && ES.state !== 'none';
+  if (!wJ && !wE) return false;
+  const li = document.createElement('li');
+  li.className = 'meta';
+  li.textContent = t('preparing');
+  box.append(li);
+  box.hidden = false;
+  if ((!wJ || jm.state === 'ready') && (!wE || ES.state === 'ready')) setTimeout(() => { if (needJm && !ensureJm()) jm.state = 'none'; if (!ensureEs()) ES.state = 'none'; showSuggest(); }, 30);
+  return true;
+}
+const esReady = needJm => { loadEs(); if (needJm) loadJm(); return ensureEs() && (!needJm || ensureJm()); };
+// 組み合わせごとの候補（スペイン語がからむもの）
+function esSuggestBox(box, v, p) {
+  if (p === 'ja-es') {
+    // 日本語を入れたら和西辞書の訳（スペイン語）を、スペイン語を入れたら日本語の意味を出す
+    if (isJa(v)) { if (jmPending(box)) return; jmSearch(v).forEach(e => box.append(jmItem(e))); }
+    else {
+      if (esPending(box, true)) return;
+      for (const e of esSuggest(v, 6)) box.append(plainItem(e.word, jaLabels(jaOfEs(e.word)) || esShort(e), () => { $('term').value = e.word; box.hidden = true; $('lookup').click(); }));
+    }
+  } else if (p === 'en-es') {
+    // スペイン語でも英語でも入力でき、候補はスペイン語（タップで記録）
+    if (esPending(box)) return;
+    // そのまま引けるスペイン語 → 英語から逆に引いたスペイン語 → 入力で始まるスペイン語
+    const ex = esLookup(v), out = ex ? [ex] : [];
+    for (const e of [...enToEs(v, 6), ...esSuggest(v, 8)]) if (!out.includes(e)) out.push(e);
+    for (const e of out.slice(0, 8)) box.append(plainItem(e.word, esShort(e), () => { $('term').value = e.word; box.hidden = true; $('lookup').click(); }));
+  } else if (p === 'es-en') {
+    // 英語を入れたらスペイン語の意味つきの英単語を、スペイン語を入れたら英訳（タップで記録）を出す
+    if (esPending(box)) return;
+    const en = enSuggest(v).map(k => { const l = enToEs(k, 3); return plainItem(k, l.map(e => e.word).join(', '), () => saveLookup(k, l.map(e => e.word).join(', '), l.map(esDetail).join('\n\n'), true)); });
+    const sp = esSuggest(v, 4).map(esChipsItem);
+    const enFirst = ES.rev.has(enKey(v)) || !esLookup(v);
+    (enFirst ? [...en, ...sp] : [...sp, ...en]).slice(0, 8).forEach(li => box.append(li));
+  }
+  box.hidden = !box.children.length;
+}
+// 組み合わせごとの「調べる」（スペイン語がからむもの）
+function esLookupBtn(term, p) {
+  const note = $('note').value.trim();
+  const wait = () => { showSuggest(); $('lookupMsg').textContent = t('loading'); };
+  if (p === 'ja-es') {
+    if (isJa(term)) {
+      loadJm();
+      if (!ensureJm()) return wait();
+      if (jmSearch(term).length) { showSuggest(); $('dictResult').hidden = true; $('lookupMsg').textContent = t('pickEs'); return; }
+      return saveLookup(term, note, t('notFound'), false);
+    }
+    if (!esReady(true)) return wait();
+    const e = esLookup(term), ja = jaOfEs(e ? e.word : term);
+    if (!e && !ja.length) return saveLookup(term, note, t('notFound'), false);
+    const detail = `📖 ${e ? e.word : term}\n` + (ja.length ? ja.map(x => `${x.label}：${x.senses[0]}`).join('\n') : '') + (e ? (ja.length ? '\n\n' : '') + e.senses.join('\n') : '');
+    return saveLookup(term, note || jaLabels(ja) || esShort(e), detail, true);
+  }
+  if (!esReady()) return wait();
+  if (p === 'en-es') {
+    const e = esLookup(term);
+    if (e) return saveLookup(term, note || esShort(e), esDetail(e), true);
+    if (enToEs(term).length) { showSuggest(); $('dictResult').hidden = true; $('lookupMsg').textContent = t('pickEs'); return; }
+    return saveLookup(term, note, t('notFound'), false);
+  }
+  // es-en: 英単語ならスペイン語の意味をつけて記録、スペイン語なら英訳を選んでもらう
+  const l = ES.rev.has(enKey(term)) ? enToEs(term, 3) : [];
+  if (l.length) return saveLookup(term, note || l.map(e => e.word).join(', '), l.map(esDetail).join('\n\n'), true);
+  if (esLookup(term)) { showSuggest(); $('dictResult').hidden = true; $('lookupMsg').textContent = t('pickOne'); return; }
+  return saveLookup(term, note, t('notFound'), false);
 }
 
 // 意味欄用の短い要約: 発音記号・強調記号を除き、最初の2つの意味まで
@@ -1158,9 +1390,11 @@ const shortMeaning = m => m.replace(/【[^】]*】/g, '').replace(/[『』]/g, '
 $('lookup').onclick = () => {
   const term = $('term').value.trim();
   if (!term) { $('term').focus(); return; }
-  if (pair() === 'en-ja') {
+  const p = pair();
+  if (['ja-es', 'en-es', 'es-en'].includes(p)) return esLookupBtn(term, p);
+  if (p === 'en-ja' || p === 'es-ja') {
     loadJm();
-    if (!jmMap) { showSuggest(); $('lookupMsg').textContent = t('loading'); return; }
+    if (!jm.map) { showSuggest(); $('lookupMsg').textContent = t('loading'); return; }
     if (jaCandidates(term).length) {
       showSuggest();
       $('dictResult').hidden = true;
@@ -1171,7 +1405,7 @@ $('lookup').onclick = () => {
   }
   if (isJa(term)) {
     // 和英辞書の読み込み中なら、終わってから候補を出す
-    if (jmState === 'loading') { $('lookupMsg').textContent = t('loading'); return; }
+    if (jm.state === 'loading') { $('lookupMsg').textContent = t('loading'); return; }
     if (jmSearch(term).length || reverseDict(term).length) {
       showSuggest();
       $('dictResult').hidden = true;
@@ -1342,7 +1576,7 @@ function quizPrompt(item) {
   if (item.note) return { text: item.note, rev: false };
   const [w] = splitLabel(item.term);
   if (subj(item) === 'en' && !isJa(w)) { const h = lookupDict(w); if (h) return { text: shortMeaning(h.meaning).split(' / ')[0].replace(/《[^》]*》|〈[^〉]*〉|\([^)]*\)|（[^）]*）/g, '').replace(/\s*,\s*/g, lang === 'ja' ? '、' : ', ').trim(), rev: false }; }
-  if (isJa(w) && jmMap) { const e = (jmMap.get(kata(w)) || [])[0]; if (e) return { text: e.senses[0].split('; ').slice(0, 3).join('; '), rev: false }; }
+  if (isJa(w) && jm.map) { const e = (jm.map.get(kata(w)) || [])[0]; if (e) return { text: e.senses[0].split('; ').slice(0, 3).join('; '), rev: false }; }
   return { text: item.term, rev: true };
 }
 function quizHeading(item, rev) {

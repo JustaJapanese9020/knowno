@@ -1,8 +1,8 @@
 // オフライン用: 版ごとにアプリのファイルを保存して返す。
 // 更新するときは VERSION を上げる → 新しい版が裏で準備され、すぐ切り替わり、画面に「更新する」が出る
-const VERSION = 'v18';
+const VERSION = 'v19';
 const CACHE = 'knowno-' + VERSION;
-const FILES = ['./', './index.html', './manifest.json', './dict/ejdict.js', './dict/jmdict.js', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/logo.svg', './fonts/InstrumentSans.ttf'];
+const FILES = ['./', './index.html', './manifest.json', './dict/ejdict.js', './dict/jmdict.js', './dict/jmdict_es.js', './dict/es_en.js', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/logo.svg', './fonts/InstrumentSans.ttf'];
 
 self.addEventListener('install', e => {
   // ブラウザのキャッシュを通さず最新を取得して保存
