@@ -2,153 +2,305 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>knowno</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#EDEFF3">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="knowno">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; color: #222; }
-  h1 { margin: 0; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .langs { display: flex; align-items: center; gap: 4px; font-size: 14px; }
-  .langs button { padding: 4px 10px; font-size: 14px; background: #f3f4f6; color: #555; }
-  .langs button.on { background: #2563eb; color: #fff; }
-  .subjrow { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 14px; }
-  .subjrow select { padding: 6px 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
-  .welcome { padding: 16px; margin-bottom: 16px; border: 2px solid #2563eb; border-radius: 10px; background: #eff6ff; }
-  .welcome h2 { margin: 0 0 8px; font-size: 18px; }
-  .welcome .pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-  .welcome .pick button { background: #fff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-  .welcome .pick button.on { background: #2563eb; color: #fff; }
+  @font-face { font-family: 'Instrument Sans'; src: url(fonts/InstrumentSans.ttf) format('truetype'); font-weight: 400 700; font-display: swap; }
+  :root {
+    --bg: #EDEFF3; --card: #FFFFFF; --text: #12151C; --sub: #5A6270; --ph: #6B7280; --line: #E1E4EA;
+    --blue: #2540C9; --blue-hover: #1A2E99; --navy: #141C4F; --navy-sub: #C9D1F8; --navy-btn: #35428F; --step: #4A57A6;
+    --stack1: #2B3780; --stack2: #4456B8; --stack3: #8E9DEB; --groove: #DDE1E8; --off: #8A92A0;
+    --warn-bg: #FFF4D6; --warn-text: #7A4B00; --danger: #B42318;
+    --font: 'Instrument Sans', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+    --tabs-h: 58px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+  body.quizmode { background: var(--navy); }
+  [hidden] { display: none !important; } /* display指定があっても hidden を優先 */
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; color: inherit; }
+  input::placeholder, textarea::placeholder { color: var(--ph); opacity: 1; }
+  a { color: var(--blue); text-decoration: none; } a:hover { color: var(--blue-hover); }
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .app { max-width: 480px; margin: 0 auto; padding: env(safe-area-inset-top) calc(16px + env(safe-area-inset-right)) calc(var(--tabs-h) + 28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+  body.quizmode .app { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .card { background: var(--card); border-radius: 30px; }
+  .meta { font-size: 13px; color: var(--sub); }
+
+  /* ---- ホーム ---- */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 28px 0 0 8px; }
+  .logo { font-size: 25px; letter-spacing: -0.035em; line-height: 1; }
+  .logo b { font-weight: 700; } .logo span { font-weight: 400; color: var(--sub); }
+  .langs { display: flex; }
+  .langs button { border: 0; background: none; min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--sub); }
+  .langs button[aria-pressed="true"] { font-weight: 700; color: var(--text); }
+  .subjrow { display: flex; align-items: center; gap: 4px; margin: 8px 8px 0; font-size: 14px; color: var(--sub); }
+  .subjrow select { min-height: 44px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--text); padding: 0 4px; max-width: 70%; }
+  .entry { margin-top: 12px; padding: 26px 24px 24px; display: flex; flex-direction: column; }
+  .lbl { font-size: 14px; font-weight: 500; color: var(--sub); }
   .inputwrap { position: relative; }
-  .inputwrap input { width: 100%; box-sizing: border-box; padding-right: 40px; }
-  .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border-radius: 50%; background: #e5e7eb; color: #555; font-size: 18px; line-height: 32px; }
-  .mk { color: #9ca3af; font-size: 12px; }
-  .dict b { color: #065f46; }
-  .summary { margin-top: 16px; padding: 8px 12px; background: #eff6ff; color: #1e3a8a; border-radius: 8px; font-size: 14px; }
-  .summary:empty { display: none; }
-  .summary button { background: none; border: none; padding: 2px 4px; color: inherit; font: inherit; text-decoration: underline dotted; cursor: pointer; }
-  .summary button.on { background: #1e3a8a; color: #fff; border-radius: 4px; text-decoration: none; }
-  .filters .off { padding: 2px 8px; font-size: 12px; }
-  .duebar { width: 100%; margin-top: 12px; text-align: left; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-  form { display: grid; gap: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
-  input[type=text] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
-  button { padding: 8px 12px; font-size: 15px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
-  .filters { margin: 16px 0 8px; display: flex; gap: 12px; align-items: center; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  li { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
-  .main { flex: 1; cursor: pointer; }
-  .todo { color: #dc2626; }
-  .term { font-weight: 600; }
-  .meta { font-size: 12px; color: #777; }
-  .flag { background: #f3f4f6; color: #555; }
-  .flag.on { background: #f59e0b; color: #fff; }
-  .del { background: none; color: #999; }
-  .empty { color: #999; padding: 16px 0; }
-  .quiz { margin-top: 16px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
-  .quiz h2 { margin: 0 0 8px; font-size: 16px; }
-  .q-note { font-size: 18px; margin: 8px 0; }
-  .q-term { font-size: 22px; font-weight: 700; margin: 8px 0; }
-  rt { font-size: 0.55em; font-weight: normal; color: #555; }
-  .romaji { font-size: 0.6em; font-weight: normal; color: #777; margin-left: 6px; }
-  .q-btns { display: flex; gap: 8px; }
-  .sub { background: #f3f4f6; color: #333; }
-  details { margin-top: 12px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; }
-  summary { cursor: pointer; font-weight: 600; }
-  details.week { margin-top: 8px; padding: 6px 12px; }
-  details.week summary .meta { font-weight: normal; margin-left: 6px; }
-  textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
-  .suggest { margin: -4px 0 0; border: 1px solid #ccc; border-radius: 6px; max-height: 280px; overflow-y: auto; }
-  .suggest li { display: block; padding: 8px; border-bottom: 1px solid #eee; cursor: pointer; }
-  .suggest li:last-child { border-bottom: 0; }
-  .suggest li:active, .suggest li:hover { background: #eff6ff; }
+  #term { border: 0; background: none; padding: 0 48px 0 0; height: 62px; width: 100%; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+  .line { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+  #note { padding: 0; height: 58px; width: 100%; font-size: 17px; color: var(--text); }
+  #term:focus, #note:focus { outline: none; }
+  #term:focus-visible, #note:focus-visible { outline: none; }
+  .clear { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--bg); color: var(--sub); font-size: 22px; line-height: 44px; }
+  .switchrow { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+  .switch { border: 0; background: none; padding: 6px 0; height: 44px; display: flex; align-items: center; flex: none; }
+  .switch .track { display: block; width: 52px; height: 32px; border-radius: 16px; background: var(--off); position: relative; transition: background .2s; }
+  .switch .knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(18,21,28,.28); transition: left .2s; }
+  .switch[aria-checked="true"] .track { background: var(--blue); }
+  .switch[aria-checked="true"] .knob { left: 23px; }
+  .actions { display: flex; gap: 10px; margin-top: 10px; }
+  .primary, .secondary { border: 0; min-height: 54px; border-radius: 27px; font-size: 17px; }
+  .primary { flex: 1; background: var(--blue); color: #fff; font-weight: 700; padding: 0 16px; }
+  .secondary { background: var(--bg); color: var(--text); font-weight: 500; padding: 0 22px; }
+  .actions .secondary:only-child, .actions .primary[hidden] + .secondary { flex: 1; }
+  #lookupMsg:not(:empty), #modeMsg { margin-top: 10px; }
+  .suggest { list-style: none; margin: 4px 0 8px; padding: 4px 0; background: var(--bg); border-radius: 18px; max-height: 300px; overflow-y: auto; }
+  .suggest li { padding: 10px 16px; min-height: 44px; border-top: 1px solid var(--line); cursor: pointer; }
+  .suggest li:first-child { border-top: 0; }
+  .suggest li:hover { background: #E5E8EE; }
+  .suggest .term { font-weight: 700; }
   .suggest .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
-  .chip { padding: 4px 10px; font-size: 14px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; }
-  .suggest a, footer a { color: inherit; }
-  .dict { padding: 8px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; font-size: 14px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
-  [hidden] { display: none !important; } /* display指定があっても hidden を優先 */
-  .update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: #111; color: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
-  footer { margin-top: 24px; font-size: 12px; color: #999; }
-  .warn { padding: 8px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; font-size: 14px; }
+  .chip { min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 600; background: var(--card); color: var(--blue); border: 0; border-radius: 22px; }
+  .warn { margin: 4px 0 8px; padding: 12px 16px; background: var(--warn-bg); color: var(--warn-text); border-radius: 18px; font-size: 14px; }
+  .dict { margin-top: 12px; padding: 14px 16px; background: var(--bg); border-radius: 18px; font-size: 15px; max-height: 220px; overflow-y: auto; white-space: pre-line; }
+  .dict b { color: var(--text); }
+  .mk { color: var(--sub); font-size: 12px; }
+  rt { font-size: 0.5em; font-weight: 500; color: var(--sub); }
+  .romaji { font-size: 0.55em; font-weight: 500; color: var(--sub); margin-left: 6px; letter-spacing: 0; }
+  .welcome { margin-top: 16px; padding: 24px; }
+  .welcome h2 { margin: 0 0 12px; font-size: 22px; }
+  .welcome .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
+  .welcome .pick button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--bg); font-size: 15px; font-weight: 600; }
+  .welcome .pick button.on { background: var(--blue); color: #fff; }
+  .welcome #startBtn { width: 100%; }
+  .quizcard { position: relative; display: block; width: 100%; min-height: 330px; margin: 16px 0 0; padding: 0; border: 0; border-radius: 30px; background: var(--navy); color: #fff; overflow: hidden; text-align: left; }
+  .quizcard[aria-disabled="true"] { cursor: default; }
+  .qc-title, .qc-none { text-align: left; }
+  .quizcard .st { position: absolute; width: 168px; height: 320px; border-radius: 20px; }
+  .quizcard .s1 { right: -34px; top: 38px; background: var(--stack1); transform: rotate(17deg); }
+  .quizcard .s2 { right: -12px; top: 44px; background: var(--stack2); transform: rotate(10deg); }
+  .quizcard .s3 { right: 12px; top: 54px; background: var(--stack3); transform: rotate(3deg); }
+  .quizcard .s4 { right: 36px; top: 68px; background: #fff; transform: rotate(-4deg); display: flex; align-items: center; justify-content: center; padding-bottom: 120px; color: var(--navy); font-size: 92px; font-weight: 700; letter-spacing: -0.04em; }
+  .quizcard .s4.d2 { font-size: 76px; } .quizcard .s4.d3 { font-size: 56px; }
+  .qc-title { position: absolute; left: 24px; top: 24px; right: 160px; font-size: 24px; font-weight: 700; line-height: 1.4; }
+  .qc-start { position: absolute; left: 24px; bottom: 22px; min-height: 44px; border-radius: 22px; padding: 0 20px; background: #fff; color: var(--navy); display: flex; align-items: center; font-size: 15px; font-weight: 700; }
+  .qc-none { position: absolute; left: 24px; right: 24px; bottom: 24px; font-size: 17px; line-height: 1.6; color: var(--navy-sub); white-space: pre-line; }
+  .quizcard.zero .st { opacity: .25; }
+  .quizcard.zero .s4 { display: none; }
+  .qc-title, .qc-start, .qc-none { z-index: 1; }
+  #term { font-size: clamp(26px, 8.7vw, 34px); }
+  @media (max-width: 374px) {
+    .quizcard .s1 { right: -78px; } .quizcard .s2 { right: -56px; } .quizcard .s3 { right: -32px; } .quizcard .s4 { right: -8px; }
+    .qc-title { right: 150px; font-size: 22px; }
+  }
+
+  /* ---- 出題 ---- */
+  .quizview { min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px); min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px); display: flex; flex-direction: column; color: #fff; padding-top: 28px; }
+  .quizview a { color: #fff; }
+  .quizview button:focus-visible { outline-color: #fff; }
+  .qhead { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+  .qhead h1 { margin: 0; text-align: center; font-size: 17px; font-weight: 700; }
+  .qhead .icon { width: 44px; height: 44px; border: 0; background: none; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; }
+  #qCounter { font-size: 15px; font-weight: 500; text-align: right; white-space: nowrap; color: var(--navy-sub); }
+  .steps { display: grid; gap: 6px; margin: 16px 8px 0; }
+  .steps span { height: 4px; border-radius: 2px; background: var(--step); }
+  .steps span.on { background: #fff; }
+  .steps.bar { display: block; height: 4px; border-radius: 2px; background: var(--step); overflow: hidden; }
+  .steps.bar span { display: block; height: 4px; background: #fff; border-radius: 2px; }
+  .qbody { flex: 1; display: flex; flex-direction: column; }
+  .qcard { flex: 1; margin: 28px 0 24px; background: var(--card); color: var(--text); border-radius: 30px; padding: 32px 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 340px; }
+  .qcard .qh { font-size: 15px; font-weight: 500; color: var(--sub); }
+  .qcard .qm { margin: 14px 0 0; font-size: 32px; font-weight: 700; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+  .qcard .qm.long { font-size: 22px; } .qcard .qm.xlong { font-size: 17px; font-weight: 500; }
+  .qans { border-top: 1px solid var(--line); padding-top: 24px; display: flex; flex-direction: column; gap: 8px; animation: fadein .25s ease-out; }
+  .qans strong { font-size: 44px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; color: var(--blue); overflow-wrap: anywhere; }
+  .qans strong.long { font-size: 30px; }
+  .qans strong.plain { font-size: 18px; font-weight: 500; letter-spacing: 0; color: var(--sub); }
+  .qans .meta { font-size: 15px; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .qbtn { border: 0; min-height: 58px; border-radius: 29px; background: #fff; color: var(--navy); font-size: 17px; font-weight: 700; width: 100%; padding: 6px 12px; line-height: 1.25; }
+  .qbtn small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
+  .qbtn.dark { background: var(--navy-btn); color: #fff; }
+  .qbtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .qdone { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; gap: 14px; }
+  .qdone h2 { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; white-space: pre-line; }
+  .qdone p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--navy-sub); }
+
+  /* ---- 記録 ---- */
+  .rtitle { margin: 36px 8px 0; font-size: 34px; font-weight: 700; line-height: 1.3; }
+  .stats { margin: 20px 8px 0; }
+  .stats h2 { margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--sub); }
+  .statgrid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; }
+  .stat { border: 0; background: none; padding: 4px 6px; margin: -4px -6px; border-radius: 14px; text-align: left; min-height: 44px; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+  .stat b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+  .stat span { font-size: 14px; }
+  .stat.knew b { color: var(--blue); } .stat.again b { color: var(--sub); }
+  .stat[aria-pressed="true"] { background: var(--card); }
+  .filterline { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+  .link { border: 0; background: none; color: var(--blue); font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 8px; }
+  .seg { margin-top: 26px; background: var(--groove); border-radius: 24px; padding: 3px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg button { border: 0; min-height: 44px; border-radius: 22px; background: transparent; font-size: 15px; font-weight: 700; padding: 0 8px; }
+  .seg button[aria-pressed="true"] { background: var(--card); }
+  details.week { margin-top: 26px; }
+  details.week > summary { list-style: none; margin: 0 8px 10px; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; cursor: pointer; }
+  details.week > summary::-webkit-details-marker { display: none; }
+  details.week > summary .cnt { font-size: 14px; font-weight: 500; color: var(--sub); display: flex; align-items: center; gap: 8px; }
+  details.week > summary .chev { transition: transform .2s; }
+  details.week[open] > summary .chev { transform: rotate(90deg); }
+  .reclist { list-style: none; margin: 0; padding: 0 20px; background: var(--card); border-radius: 22px; }
+  .rec { border-top: 1px solid var(--line); }
+  .rec:first-child { border-top: 0; }
+  .recrow { display: flex; align-items: center; }
+  .recmain { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 16px; border: 0; background: none; padding: 8px 0; text-align: left; }
+  .recmain .w { flex: 0 1 auto; max-width: 100%; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .recmain .m { flex: 1; min-width: 0; text-align: right; font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recmain .m.todo { color: var(--danger); }
+  .more { flex: none; width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; color: var(--sub); font-size: 20px; font-weight: 700; border-radius: 22px; }
+  .recmenu { padding: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .recmenu .meta { width: 100%; }
+  .pill { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--bg); font-size: 14px; font-weight: 600; }
+  .pill.on { background: var(--blue); color: #fff; }
+  .pill.danger { color: var(--danger); }
+  .empty { margin-top: 26px; padding: 28px 20px; background: var(--card); border-radius: 22px; color: var(--sub); text-align: center; }
+  .rows { margin-top: 26px; border-radius: 22px; padding: 0 20px; }
+  .rowbtn { width: 100%; border: 0; background: none; padding: 0; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 500; text-align: left; }
+  .rowbtn + .panel + .rowbtn, .rowbtn + .rowbtn { border-top: 1px solid var(--line); }
+  .rowbtn .chev { flex: none; transition: transform .2s; }
+  .rowbtn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .panel { padding: 0 0 18px; }
+  .panel textarea { width: 100%; min-height: 110px; padding: 12px 14px; font-size: 15px; border: 0; border-radius: 16px; background: var(--bg); color: var(--text); }
+  .panel .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .panel label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+  .panel input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
+  .panel footer, .panel p { font-size: 13px; color: var(--sub); line-height: 1.7; margin: 0 0 8px; }
+  .panel footer a { color: var(--blue); text-decoration: underline; }
+
+  /* ---- 下のタブ ---- */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bg); padding: 0 calc(40px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(40px + env(safe-area-inset-left)); }
+  .tabs .in { max-width: 400px; margin: 0 auto; height: var(--tabs-h); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--sub); font-size: 12px; font-weight: 500; min-height: 44px; }
+  .tabs button[aria-current="page"] { color: var(--blue); font-weight: 700; }
+  body.quizmode .tabs { display: none; }
+  .update { position: fixed; left: 50%; bottom: calc(var(--tabs-h) + 20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; display: flex; gap: 12px; align-items: center; padding: 8px 8px 8px 18px; background: var(--text); color: #fff; border-radius: 26px; font-size: 14px; white-space: nowrap; }
+  .update button { border: 0; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; color: var(--text); font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
-<header class="top"><h1>knowno</h1>
-  <div class="langs" title="表示言語 / Display language">🌐 <button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
+<div class="app">
+
+<section id="viewHome" class="view">
+<header class="top">
+  <div class="logo" aria-label="knowno"><b>know</b><span>no</span></div>
+  <div class="langs" role="group" aria-label="表示言語 / Display language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
 </header>
 
-<div id="welcome" class="welcome" hidden>
+<div id="welcome" class="card welcome" hidden>
   <h2 data-t="welcomeTitle"></h2>
   <div class="meta" data-t="welcomeLang"></div>
   <div class="pick" id="pickLang"><button type="button" data-v="ja">日本語</button><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button></div>
   <div class="meta" data-t="welcomeSubj"></div>
   <div class="pick" id="pickSubj"><button type="button" data-v="en"></button><button type="button" data-v="ja"></button><button type="button" data-v="es"></button></div>
-  <button id="startBtn" type="button" data-t="start"></button>
+  <button id="startBtn" type="button" class="primary" data-t="start"></button>
 </div>
 
-<div class="subjrow"><span data-t="subjectLabel"></span> <select id="subject"></select></div>
+<div class="subjrow"><label for="subject" data-t="subjectLabel"></label><select id="subject"></select></div>
 
-<form id="form">
+<form id="form" class="card entry" aria-labelledby="termLabel">
+  <label id="termLabel" for="term" class="lbl" data-t="unknownWord"></label>
   <div class="inputwrap">
     <input id="term" type="text" data-ph="term" required autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button id="clearBtn" type="button" class="clear" aria-label="clear" hidden>×</button>
+    <button id="clearBtn" type="button" class="clear" data-al="clearInput" hidden>×</button>
   </div>
   <ul id="suggest" class="suggest" hidden></ul>
-  <div id="warn" class="warn" hidden></div>
-  <input id="note" type="text" data-ph="note">
-  <label><input id="hinted" type="checkbox"> <span data-t="hinted"></span></label>
-  <div class="row">
-    <button id="lookup" type="button" data-t="lookup"></button>
-    <button type="submit" class="sub" data-t="recordOnly"></button>
-    <span id="lookupMsg" class="meta"></span>
+  <div id="warn" class="warn" role="status" hidden></div>
+  <input id="note" type="text" class="line" data-ph="note" data-al="note" autocomplete="off">
+  <div class="switchrow line"><span id="hintLabel" data-t="hinted"></span><button id="hintSwitch" type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="hintLabel"><span class="track"><span class="knob"></span></span></button></div>
+  <div class="actions">
+    <button id="lookup" type="button" class="primary" data-t="lookup"></button>
+    <button type="submit" class="secondary" data-t="recordOnly"></button>
   </div>
+  <div id="lookupMsg" class="meta" aria-live="polite"></div>
   <div id="modeMsg" class="meta" hidden></div>
   <div id="dictResult" class="dict" hidden></div>
 </form>
 
-<button id="dueBar" type="button" class="duebar" hidden></button>
+<button id="quizCard" type="button" class="quizcard">
+  <span class="st s1" aria-hidden="true"></span><span class="st s2" aria-hidden="true"></span><span class="st s3" aria-hidden="true"></span>
+  <span id="quizCount" class="st s4" aria-hidden="true"></span>
+  <span class="qc-title" data-t="todayQuiz"></span>
+  <span id="quizStart" class="qc-start"></span>
+  <span id="quizNone" class="qc-none"></span>
+</button>
+</section>
 
-<details>
-  <summary data-t="bulkTitle"></summary>
-  <p class="meta" data-t="bulkHelp"></p>
-  <textarea id="bulk" data-ph="bulk"></textarea>
-  <div class="row">
-    <label><input id="bulkHinted" type="checkbox" checked> <span data-t="bulkHinted"></span></label>
-    <button id="bulkAdd" type="button" data-t="bulkAdd"></button>
-  </div>
-  <div class="row">
-    <button id="exportJson" type="button" class="sub" data-t="exportJson"></button>
-    <button id="importJson" type="button" class="sub" data-t="importJson"></button>
-    <input id="importFile" type="file" accept=".json,application/json" hidden>
-    <button id="exportCsv" type="button" class="sub" data-t="exportCsv"></button>
-  </div>
-  <div id="bulkMsg" class="meta"></div>
-</details>
+<section id="viewQuiz" class="view quizview" hidden>
+  <header class="qhead">
+    <button id="quizClose" type="button" class="icon" data-al="close"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l14 14M18 4L4 18"></path></svg></button>
+    <h1 data-t="todayQuiz"></h1>
+    <span id="qCounter"></span>
+  </header>
+  <div id="qSteps" class="steps" aria-hidden="true"></div>
+  <div id="quiz" class="qbody"></div>
+</section>
 
-<div class="quiz" id="quizCard">
-  <h2 data-t="quizTitle"></h2>
-  <div id="quiz"></div>
+<section id="viewRecords" class="view" hidden>
+  <h1 class="rtitle" data-t="records"></h1>
+  <section class="stats" aria-labelledby="statsTitle">
+    <h2 id="statsTitle" data-t="sumTitle"></h2>
+    <div id="summary" class="statgrid"></div>
+    <div id="filterLine" class="filterline meta" hidden><span id="count"></span><button id="filterOff" type="button" class="link"></button></div>
+  </section>
+  <div class="seg" role="group" data-al="showWhich"><button id="segAll" type="button"></button><button id="segHint" type="button"></button></div>
+  <div id="list"></div>
+  <div class="card rows">
+    <button id="openBulk" type="button" class="rowbtn" aria-expanded="false" aria-controls="bulkPanel"><span data-t="bulkTitle"></span><svg class="chev" aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#5A6270" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"></path></svg></button>
+    <div id="bulkPanel" class="panel" hidden>
+      <p data-t="bulkHelp"></p>
+      <textarea id="bulk" data-ph="bulk" data-al="bulkTitle"></textarea>
+      <div class="row">
+        <label><input id="bulkHinted" type="checkbox" checked> <span data-t="bulkHinted"></span></label>
+        <button id="bulkAdd" type="button" class="pill on" data-t="bulkAdd"></button>
+      </div>
+      <div class="row">
+        <button id="exportJson" type="button" class="pill" data-t="exportJson"></button>
+        <button id="importJson" type="button" class="pill" data-t="importJson"></button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+        <button id="exportCsv" type="button" class="pill" data-t="exportCsv"></button>
+      </div>
+      <div id="bulkMsg" class="meta" aria-live="polite"></div>
+    </div>
+    <button id="openLicense" type="button" class="rowbtn" aria-expanded="false" aria-controls="licensePanel"><span data-t="licenseTitle"></span><svg class="chev" aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#5A6270" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"></path></svg></button>
+    <div id="licensePanel" class="panel" hidden>
+      <footer data-t="footer"></footer>
+      <p data-t="fontLicense"></p>
+    </div>
+  </div>
+</section>
+
 </div>
 
-<div id="summary" class="summary"></div>
+<nav id="tabs" class="tabs" data-al="mainNav"><div class="in">
+  <button type="button" data-view="home"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><span data-t="lookup"></span></button>
+  <button type="button" data-view="records"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="12" rx="2.5"></rect><path d="M7 4.5h10"></path></svg><span data-t="records"></span></button>
+</div></nav>
 
-<div class="filters">
-  <label><input id="onlyHinted" type="checkbox"> <span data-t="onlyHinted"></span></label>
-  <span id="count" class="meta"></span>
-  <button id="filterOff" type="button" class="sub off" hidden></button>
-</div>
-
-<div id="list"></div>
-
-<div id="updateBar" class="update" hidden><span data-t="updateMsg"></span> <button id="updateBtn" type="button" data-t="updateBtn"></button></div>
-
-<footer data-t="footer"></footer>
+<div id="updateBar" class="update" role="status" hidden><span data-t="updateMsg"></span> <button id="updateBtn" type="button" data-t="updateBtn"></button></div>
 
 <script src="dict/ejdict.js"></script>
 <script>
@@ -167,6 +319,15 @@ const TEXT = {
     preparing: '辞書を準備中…（初回のみ少し時間がかかります）',
     due: n => `今日の出題 ${n}件 ▶`,
     nextTomorrow: n => `明日 ${n}件 出題予定です`,
+    noQuizToday: '今日の出題はありません', unknownWord: '知らなかった言葉', todayQuiz: '今日の出題', quizStart: 'はじめる', quizContinue: 'つづける', close: '閉じる', clearInput: '入力を消す',
+    qEn: 'この意味の英語は？', qJa: 'この意味の日本語は？', qEs: 'この意味のスペイン語は？', qWord: 'この意味の言葉は？', qRev: 'この言葉の意味は？',
+    noMeaning: '意味の記録がありません（記録画面で追加できます）',
+    savedHint: w => `${w}、ヒントを見て記録`, savedNo: w => `${w}に記録`,
+    missed: 'わからなかった', knewBtn: '覚えてた', inDays: d => `${d}日後`, gradShort: '卒業',
+    doneTitle: '今日の出題は\n終わりです', doneResult: (n, k) => `${n}件のうち${k}件を覚えていました。`, backHome: 'ホームに戻る',
+    records: '記録', segAll: n => `すべて ${n}`, segHint: n => `ヒントあり ${n}`, showWhich: '表示する記録',
+    emptyList: '調べた言葉がここに並びます', licenseTitle: '内蔵辞書とライセンス', mainNav: 'メイン', more: 'その他の操作', noNoteShort: '意味が未入力',
+    created: d => `${d} 記録`, fontLicense: '書体：Instrument Sans（© The Instrument Sans Project Authors、SIL Open Font License 1.1）',
     s_en: '英語', s_ja: '日本語', s_es: 'スペイン語', subjectLabel: '学ぶもの：', addSubject: '＋ 分野を追加（仕事・資格など）', newSubject: '分野の名前（例：仕事、IT用語）',
     dictSoon: 'この組み合わせの辞書は準備中です（記録・出題はできます）', pickJa: '下の候補から日本語を選んでください（タップで記録）',
     welcomeTitle: 'knowno へようこそ', welcomeLang: 'あなたの言語', welcomeSubj: '学びたいもの', start: 'はじめる',
@@ -208,6 +369,15 @@ const TEXT = {
     preparing: 'Preparing the dictionary… (first time only)',
     due: n => `${n} to review today ▶`,
     nextTomorrow: n => `${n} to review tomorrow`,
+    noQuizToday: 'Nothing to review today', unknownWord: "A word you didn't know", todayQuiz: "Today's review", quizStart: 'Start', quizContinue: 'Continue', close: 'Close', clearInput: 'Clear',
+    qEn: "What's the English for this?", qJa: "What's the Japanese for this?", qEs: "What's the Spanish for this?", qWord: "What's the word for this?", qRev: 'What does this mean?',
+    noMeaning: 'No meaning saved yet (you can add one in Records)',
+    savedHint: w => `${w}, saved with a hint`, savedNo: w => `${w}, saved`,
+    missed: "Didn't know", knewBtn: 'Knew it', inDays: d => `in ${d} day${d > 1 ? 's' : ''}`, gradShort: 'graduate',
+    doneTitle: "That's all\nfor today", doneResult: (n, k) => `You knew ${k} of ${n}.`, backHome: 'Back to home',
+    records: 'Records', segAll: n => `All ${n}`, segHint: n => `Hinted ${n}`, showWhich: 'Records to show',
+    emptyList: 'Words you look up will appear here', licenseTitle: 'Dictionaries & licenses', mainNav: 'Main', more: 'More actions', noNoteShort: 'No meaning yet',
+    created: d => `saved ${d}`, fontLicense: 'Typeface: Instrument Sans (© The Instrument Sans Project Authors, SIL Open Font License 1.1)',
     s_en: 'English', s_ja: 'Japanese', s_es: 'Spanish', subjectLabel: 'Studying:', addSubject: '+ Add a topic (work, exams…)', newSubject: 'Topic name (e.g. Work, IT terms)',
     dictSoon: 'The dictionary for this combination is coming soon (you can still save and review)', pickJa: 'Pick the Japanese word below (tap to save)',
     welcomeTitle: 'Welcome to knowno', welcomeLang: 'Your language', welcomeSubj: 'What do you want to learn?', start: 'Start',
@@ -246,6 +416,15 @@ const TEXT = {
     knew: d => `I knew it (in ${d} days)`, graduate: 'I knew it (graduate)', forgot: d => `I forgot (in ${d} day)`,
   },
   es: {
+    noQuizToday: 'No hay repaso hoy', unknownWord: 'Una palabra que no sabías', todayQuiz: 'Repaso de hoy', quizStart: 'Empezar', quizContinue: 'Continuar', close: 'Cerrar', clearInput: 'Borrar',
+    qEn: '¿Cómo se dice en inglés?', qJa: '¿Cómo se dice en japonés?', qEs: '¿Cómo se dice en español?', qWord: '¿Cuál es la palabra?', qRev: '¿Qué significa esto?',
+    noMeaning: 'Aún no hay significado (puedes agregarlo en Registros)',
+    savedHint: w => `${w}, guardada con pista`, savedNo: w => `${w}, guardada`,
+    missed: 'No me acordé', knewBtn: 'Me acordé', inDays: d => `en ${d} día${d > 1 ? 's' : ''}`, gradShort: 'terminada',
+    doneTitle: 'Terminaste\nel repaso de hoy', doneResult: (n, k) => `Recordaste ${k} de ${n}.`, backHome: 'Volver al inicio',
+    records: 'Registros', segAll: n => `Todas ${n}`, segHint: n => `Con pista ${n}`, showWhich: 'Registros a mostrar',
+    emptyList: 'Aquí aparecerán las palabras que busques', licenseTitle: 'Diccionarios y licencias', mainNav: 'Principal', more: 'Más acciones', noNoteShort: 'Sin significado',
+    created: d => `guardada el ${d}`, fontLicense: 'Tipografía: Instrument Sans (© The Instrument Sans Project Authors, SIL Open Font License 1.1)',
     s_en: 'Inglés', s_ja: 'Japonés', s_es: 'Español', subjectLabel: 'Aprendiendo:', addSubject: '+ Agregar un tema (trabajo, exámenes…)', newSubject: 'Nombre del tema (ej.: Trabajo, términos de TI)',
     dictSoon: 'El diccionario para esta combinación llegará pronto (ya puedes guardar y repasar)', pickJa: 'Elige la palabra en japonés (toca para guardar)',
     welcomeTitle: 'Bienvenido a knowno', welcomeLang: 'Tu idioma', welcomeSubj: '¿Qué quieres aprender?', start: 'Empezar',
@@ -296,7 +475,8 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   setFooter();
   document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = t(el.dataset.ph));
-  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  document.querySelectorAll('[data-al]').forEach(el => el.setAttribute('aria-label', t(el.dataset.al)));
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.querySelectorAll('#pickSubj button').forEach(b => b.textContent = t('s_' + b.dataset.v));
   fillSubjects();
   applyMode();
@@ -326,7 +506,7 @@ function fillSubjects() {
 function setSubject(s) {
   subject = s;
   localStorage.setItem(SUBJ_KEY, s);
-  sumFilter = null; qIndex = 0; revealed = false;
+  sumFilter = null; revealed = false; quizSession = null;
   $('clearBtn').click();
   fillSubjects(); applyMode(); render();
 }
@@ -385,14 +565,16 @@ function renderSummary() {
   const box = $('summary');
   box.innerHTML = '';
   const mi = mine();
-  if (!mi.length) return;
-  box.append(t('sumTitle') + (lang === 'ja' ? '　' : ': '));
-  Object.entries(SUM).forEach(([k, d], idx) => {
-    if (idx) box.append(lang === 'ja' ? '／' : ' / ');
+  Object.entries(SUM).forEach(([k, d]) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = sumFilter === k ? 'on' : '';
-    b.textContent = `${t(d.key)} ${mi.reduce((n, i) => n + d.n(i, recent), 0)}`;
+    b.className = 'stat ' + k;
+    b.setAttribute('aria-pressed', sumFilter === k);
+    const n = document.createElement('b');
+    n.textContent = mi.reduce((c, i) => c + d.n(i, recent), 0);
+    const l = document.createElement('span');
+    l.textContent = t(d.key);
+    b.append(n, l);
     b.onclick = () => { sumFilter = sumFilter === k ? null : k; render(); };
     box.append(b);
   });
@@ -401,14 +583,20 @@ function renderSummary() {
 function render() {
   renderSummary();
   const mi = mine();
-  let shown = $('onlyHinted').checked ? mi.filter(i => i.hinted) : mi;
+  let shown = onlyHint ? mi.filter(i => i.hinted) : mi;
   if (sumFilter) shown = shown.filter(i => SUM[sumFilter].n(i, recent));
-  $('count').textContent = sumFilter ? t('filtering', t(SUM[sumFilter].key)) + ' ' + shown.length : t('count', shown.length, mi.filter(i => i.hinted).length);
-  $('filterOff').hidden = !sumFilter;
+  // すべて / ヒントあり の切り替え
+  $('segAll').textContent = t('segAll', mi.length);
+  $('segHint').textContent = t('segHint', mi.filter(i => i.hinted).length);
+  $('segAll').setAttribute('aria-pressed', !onlyHint);
+  $('segHint').setAttribute('aria-pressed', onlyHint);
+  // 直近30日の項目で絞り込み中の表示
+  $('filterLine').hidden = !sumFilter;
+  $('count').textContent = sumFilter ? t('filtering', t(SUM[sumFilter].key)) + ' ' + shown.length : '';
   $('filterOff').textContent = t('filterOff');
   const list = $('list');
   list.innerHTML = '';
-  if (!shown.length) list.innerHTML = `<div class="empty">${t('empty')}</div>`;
+  if (!shown.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = mi.length ? t('empty') : t('emptyList'); list.append(e); }
   // 週ごと（月曜はじまり、最後に調べた日で分ける）に開け閉めできるタブにする
   const groups = new Map();
   for (const item of shown) {
@@ -426,16 +614,21 @@ function render() {
     const sm = document.createElement('summary');
     sm.textContent = weekLabel(k, thisWeek);
     const n = document.createElement('span');
-    n.className = 'meta';
+    n.className = 'cnt';
     n.textContent = t('weekN', groups.get(k).length);
+    n.insertAdjacentHTML('beforeend', CHEV);
     sm.append(n);
     const ul = document.createElement('ul');
+    ul.className = 'reclist';
     d.append(sm, ul);
     list.append(d);
     groups.get(k).forEach(item => ul.append(itemRow(item)));
   });
   renderQuiz();
 }
+
+const CHEV = '<svg class="chev" aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#5A6270" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"></path></svg>';
+let onlyHint = false;
 
 // 週の開け閉めの状態（端末に保存）
 const WEEK_KEY = 'knowno.openWeeks';
@@ -455,60 +648,107 @@ function weekLabel(k, thisWeek) {
   return `${f(s)}〜${f(e)}` + (s.getFullYear() !== new Date().getFullYear() ? ` (${s.getFullYear()})` : '');
 }
 
-// 履歴の1行
+// 履歴の1行: 行を押すと意味を編集（今までどおり）。「…」でヒントの切り替えと削除
 function itemRow(item) {
-    const li = document.createElement('li');
-    const main = document.createElement('div');
-    main.className = 'main';
-    const term = document.createElement('div');
-    term.className = 'term';
-    rubyInto(term, item.term, subj(item) === 'ja');
+  const li = document.createElement('li');
+  li.className = 'rec';
+  const row = document.createElement('div');
+  row.className = 'recrow';
+  const main = document.createElement('button');
+  main.type = 'button';
+  main.className = 'recmain';
+  main.title = t('editTitle');
+  const w = document.createElement('span');
+  w.className = 'w';
+  rubyInto(w, item.term, subj(item) === 'ja');
+  const m = document.createElement('span');
+  m.className = 'm' + (item.note ? '' : ' todo');
+  m.textContent = item.note || t('noNoteShort');
+  main.append(w, m);
+  main.onclick = () => {
+    const v = prompt(t('editPrompt', item.term), item.note || '');
+    if (v === null) return;
+    item.note = v.trim(); save(items); render();
+  };
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'more';
+  more.textContent = '…';
+  more.setAttribute('aria-label', t('more'));
+  more.setAttribute('aria-expanded', openMenu === item.id);
+  more.onclick = () => { openMenu = openMenu === item.id ? null : item.id; render(); };
+  row.append(main, more);
+  li.append(row);
+  if (openMenu === item.id) {
+    const menu = document.createElement('div');
+    menu.className = 'recmenu';
     const meta = document.createElement('div');
     meta.className = 'meta';
-    if (!item.note) { const s = document.createElement('span'); s.className = 'todo'; s.textContent = t('noNote'); meta.append(s); }
-    meta.append([item.note, new Date(item.createdAt).toLocaleString(locale()), item.lookups > 1 && t('lookups', item.lookups), item.hinted && t('next', dueOf(item).toLocaleDateString(locale()))].filter(Boolean).join(' ・ '));
-    main.append(term, meta);
-    main.title = t('editTitle');
-    main.onclick = () => {
-      const v = prompt(t('editPrompt', item.term), item.note || '');
-      if (v === null) return;
-      item.note = v.trim(); save(items); render();
-    };
-
+    meta.textContent = [t('created', new Date(item.createdAt).toLocaleDateString(locale())), item.lookups > 1 && t('lookups', item.lookups), item.hinted && t('next', dueOf(item).toLocaleDateString(locale()))].filter(Boolean).join(' ・ ');
     const flag = document.createElement('button');
-    flag.className = 'flag' + (item.hinted ? ' on' : '');
+    flag.type = 'button';
+    flag.className = 'pill' + (item.hinted ? ' on' : '');
+    flag.setAttribute('aria-pressed', !!item.hinted);
     flag.textContent = item.hinted ? t('flagOn') : t('flagOff');
     flag.onclick = () => { item.hinted = !item.hinted; if (item.hinted) schedule(item, 0); save(items); render(); };
-
     const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '✕';
-    del.title = t('del');
+    del.type = 'button';
+    del.className = 'pill danger';
+    del.textContent = t('del');
     del.onclick = () => {
       if (!confirm(t('delConfirm', item.term))) return;
       items = items.filter(i => i.id !== item.id); save(items); render();
     };
-
-    li.append(main, flag, del);
-    return li;
+    menu.append(meta, flag, del);
+    li.append(menu);
+  }
+  return li;
 }
+let openMenu = null;
 
 $('form').onsubmit = e => {
   e.preventDefault();
   const term = $('term').value.trim();
   if (!term) return;
-  record(term, $('note').value.trim(), $('hinted').checked);
+  record(term, $('note').value.trim(), hintOn);
   save(items);
   e.target.reset();
+  setHint(false);
   $('suggest').hidden = true;
   $('clearBtn').hidden = true;
   showWarn();
   $('term').focus();
   render();
 };
-$('onlyHinted').onchange = render;
+// 「ヒントが必要だった」スイッチ
+let hintOn = false;
+const setHint = v => { hintOn = v; $('hintSwitch').setAttribute('aria-checked', v); };
+$('hintSwitch').onclick = () => setHint(!hintOn);
+$('segAll').onclick = () => { onlyHint = false; render(); };
+$('segHint').onclick = () => { onlyHint = true; render(); };
 $('filterOff').onclick = () => { sumFilter = null; render(); };
-$('dueBar').onclick = () => $('quizCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+// 記録画面の下の行: まとめて記録・バックアップ／内蔵辞書とライセンス
+const panelToggle = (btn, panel) => { $(btn).onclick = () => { const open = $(panel).hidden; $(panel).hidden = !open; $(btn).setAttribute('aria-expanded', open); }; };
+panelToggle('openBulk', 'bulkPanel');
+panelToggle('openLicense', 'licensePanel');
+
+// 画面の切り替え（ホーム／記録／出題）。戻るボタンでも戻れるように # で管理する
+function showView() {
+  const v = { '#records': 'records', '#quiz': 'quiz' }[location.hash] || 'home';
+  $('viewHome').hidden = v !== 'home';
+  $('viewRecords').hidden = v !== 'records';
+  $('viewQuiz').hidden = v !== 'quiz';
+  document.body.classList.toggle('quizmode', v === 'quiz');
+  document.querySelector('meta[name=theme-color]').content = v === 'quiz' ? '#141C4F' : '#EDEFF3';
+  document.querySelectorAll('.tabs button').forEach(b => b.dataset.view === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (v === 'quiz') { revealed = false; renderQuiz(); }
+  window.scrollTo(0, 0);
+}
+const go = v => { const h = v === 'home' ? '#home' : '#' + v; if (location.hash !== h) location.hash = h; else showView(); };
+window.addEventListener('hashchange', showView);
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => go(b.dataset.view));
+$('quizCard').onclick = () => { if (quizItems().length) go('quiz'); };
+$('quizClose').onclick = () => go('home');
 
 // 内蔵辞書: 初回だけ読み込んで「小文字の見出し語 → 意味」の表を作る
 let dict = null, dictKeys = null;
@@ -934,6 +1174,7 @@ function saveLookup(term, note, show, found) {
   const isNew = record(term, note, true);
   save(items);
   $('form').reset();
+  setHint(false);
   $('suggest').hidden = true;
   showWarn();
   $('dictResult').hidden = false;
@@ -1044,8 +1285,12 @@ function schedule(item, stage) {
 const dueOf = i => i.dueAt ? new Date(i.dueAt) : new Date(new Date(i.lastAt || i.createdAt).setHours(24, 0, 0, 0));
 
 // 出題: ヒントありで期限が今日以前のもの
-let qIndex = 0, revealed = false;
+let revealed = false;
 const quizItems = () => mine().filter(i => i.hinted && dueOf(i) <= today0());
+// 今日の出題の途中経過（答えた数・覚えてた数）。答えると次の出題日が保存されて今日の対象から外れるので、
+// 残りはいつでも quizItems() で分かる。ここで持つのは結果表示用の数だけ（画面を開いている間）
+let quizSession = null;
+const sessionToday = () => { if (quizSession && quizSession.day !== +today0()) quizSession = null; return quizSession; };
 
 // 次回の出題予告: 明日の件数、なければ次に出題がある日とその件数
 function nextPreview() {
@@ -1059,42 +1304,112 @@ function nextPreview() {
   return t('nextOn', first.toLocaleDateString(locale()), n);
 }
 
+// 出題の問題文: メモ → 内蔵辞書の意味（最初の語義）→ どちらもなければ向きを逆にして単語を出す（保存済みのメモは書き換えない）
+function quizPrompt(item) {
+  if (item.note) return { text: item.note, rev: false };
+  const [w] = splitLabel(item.term);
+  if (subj(item) === 'en' && !isJa(w)) { const h = lookupDict(w); if (h) return { text: shortMeaning(h.meaning).split(' / ')[0].replace(/《[^》]*》|〈[^〉]*〉|\([^)]*\)|（[^）]*）/g, '').replace(/\s*,\s*/g, lang === 'ja' ? '、' : ', ').trim(), rev: false }; }
+  if (isJa(w) && jmMap) { const e = (jmMap.get(kata(w)) || [])[0]; if (e) return { text: e.senses[0].split('; ').slice(0, 3).join('; '), rev: false }; }
+  return { text: item.term, rev: true };
+}
+function quizHeading(item, rev) {
+  if (rev) return t('qRev');
+  if (isJa(splitLabel(item.term)[0])) return t('qJa');
+  return { en: t('qEn'), es: t('qEs') }[subj(item)] || t('qWord');
+}
+const sizeClass = (text, a, b) => text.length > b ? 'xlong' : text.length > a ? 'long' : '';
+
 function renderQuiz() {
-  const box = $('quiz');
   const qs = quizItems();
+  const ses = sessionToday();
+  // ホームの「今日の出題」カード: 残りの件数（途中で閉じたら残り）
+  const n = qs.length;
+  const card = $('quizCard');
+  card.setAttribute('aria-disabled', !n);
+  card.classList.toggle('zero', !n);
+  $('quizCount').textContent = n || '';
+  $('quizCount').className = 'st s4' + (n > 99 ? ' d3' : n > 9 ? ' d2' : '');
+  $('quizStart').hidden = !n;
+  $('quizStart').textContent = ses && ses.answered ? t('quizContinue') : t('quizStart');
+  $('quizNone').hidden = !!n;
+  $('quizNone').textContent = t('noQuizToday') + (nextPreview() ? '\n' + nextPreview() : '');
+  card.setAttribute('aria-label', n ? `${t('todayQuiz')} ${n}` : t('noQuizToday'));
+  if ($('viewQuiz').hidden) return;
+
+  // 出題画面
+  const box = $('quiz');
   box.innerHTML = '';
-  $('dueBar').hidden = !qs.length;
-  $('dueBar').textContent = t('due', qs.length);
-  if (!qs.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty';
-    empty.textContent = t('noQuiz') + (nextPreview() ? ' — ' + nextPreview() : '');
-    box.append(empty);
+  const answered = ses ? ses.answered : 0;
+  const total = answered + n;
+  $('qCounter').textContent = n ? `${answered + 1} / ${total}` : '';
+  const steps = $('qSteps');
+  steps.innerHTML = '';
+  steps.hidden = !total;
+  if (total > 20) { // 多いときは1本の線
+    steps.className = 'steps bar';
+    const f = document.createElement('span');
+    f.style.width = `${Math.round(Math.min(answered + 1, total) / total * 100)}%`;
+    steps.append(f);
+  } else {
+    steps.className = 'steps';
+    steps.style.gridTemplateColumns = `repeat(${total || 1}, minmax(0, 1fr))`;
+    for (let j = 0; j < total; j++) { const sp = document.createElement('span'); if (j <= answered) sp.className = 'on'; steps.append(sp); }
+  }
+  const btn = (label, cls, fn, sub) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'qbtn' + (cls ? ' ' + cls : '');
+    b.append(label);
+    if (sub) { const sm = document.createElement('small'); sm.textContent = sub; b.append(sm); }
+    b.onclick = fn;
+    return b;
+  };
+  if (!n) {
+    // 終わり（または最初から0件）
+    const d = document.createElement('div');
+    d.className = 'qdone';
+    const h = document.createElement('h2');
+    h.textContent = answered ? t('doneTitle') : t('noQuizToday');
+    d.append(h);
+    if (answered) { const p = document.createElement('p'); p.textContent = t('doneResult', answered, ses.knew); d.append(p); }
+    box.append(d, btn(t('backHome'), '', () => { quizSession = null; go('home'); }));
     return;
   }
-  if (qIndex >= qs.length) qIndex = 0;
-  const item = qs[qIndex];
-
-  const pos = document.createElement('div');
-  pos.className = 'meta';
-  pos.textContent = `${qIndex + 1} / ${qs.length}`;
-  const note = document.createElement('div');
-  note.className = 'q-note';
-  note.textContent = item.note || t('quizNoNote');
-  box.append(pos, note);
-
-  const btns = document.createElement('div');
-  btns.className = 'q-btns';
-  const btn = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; btns.append(b); };
-
+  const item = qs[0];
+  const pr = quizPrompt(item);
+  const q = document.createElement('div');
+  q.className = 'qcard';
+  q.setAttribute('aria-live', 'polite');
+  const top = document.createElement('div');
+  const h = document.createElement('div');
+  h.className = 'qh';
+  h.textContent = quizHeading(item, pr.rev);
+  const m = document.createElement('p');
+  m.className = 'qm ' + sizeClass(pr.text, 24, 70);
+  if (pr.rev) rubyInto(m, pr.text, subj(item) === 'ja'); else m.textContent = pr.text;
+  top.append(h, m);
+  q.append(top);
+  if (revealed) {
+    const ans = document.createElement('div');
+    ans.className = 'qans';
+    const w = document.createElement('strong');
+    if (pr.rev) { w.className = 'plain'; w.textContent = t('noMeaning'); }
+    else { w.className = splitLabel(item.term)[0].length > 12 ? 'long' : ''; rubyInto(w, item.term, subj(item) === 'ja'); }
+    const sub = document.createElement('span');
+    sub.className = 'meta';
+    const wk = weekLabel(weekStart(item.lastAt || item.createdAt).toISOString(), weekStart(new Date()).toISOString());
+    sub.textContent = item.hinted ? t('savedHint', wk) : t('savedNo', wk);
+    ans.append(w, sub);
+    q.append(ans);
+  }
+  box.append(q);
   if (!revealed) {
-    btn(t('reveal'), '', () => { revealed = true; renderQuiz(); });
+    box.append(btn(t('reveal'), '', () => { revealed = true; renderQuiz(); }));
   } else {
-    const term = document.createElement('div');
-    term.className = 'q-term';
-    rubyInto(term, item.term, subj(item) === 'ja');
-    box.append(term);
     const answer = remembered => {
+      if (!sessionToday()) quizSession = { day: +today0(), answered: 0, knew: 0 };
+      quizSession.answered++;
+      if (remembered) quizSession.knew++;
       const next = remembered ? (item.stage || 0) + 1 : 0;
       if (remembered) item.knewAt = [...(item.knewAt || []), new Date().toISOString()];
       if (next >= INTERVALS.length) item.hinted = false; // 卒業
@@ -1102,15 +1417,17 @@ function renderQuiz() {
       save(items); revealed = false; render();
     };
     const nextDays = INTERVALS[(item.stage || 0) + 1];
-    btn(nextDays ? t('knew', nextDays) : t('graduate'), '', () => answer(true));
-    btn(t('forgot', INTERVALS[0]), 'sub', () => answer(false));
+    const g = document.createElement('div');
+    g.className = 'qbtns';
+    g.append(btn(t('missed'), 'dark', () => answer(false), t('inDays', INTERVALS[0])), btn(t('knewBtn'), '', () => answer(true), nextDays ? t('inDays', nextDays) : t('gradShort')));
+    box.append(g);
   }
-  box.append(btns);
 }
 
 document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); });
 applyLang();
 render();
+showView();
 if (!localStorage.getItem(SUBJ_KEY) && !items.length) showWelcome();
 
 // オフライン対応と更新のお知らせ（https か localhost で開いたときだけ有効）
