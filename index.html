@@ -31,38 +31,40 @@
   input::placeholder, textarea::placeholder { color: var(--ph); opacity: 1; }
   a { color: var(--blue); text-decoration: none; } a:hover { color: var(--blue-hover); }
   button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  html, body { overscroll-behavior-y: none; }
   .app { max-width: 480px; margin: 0 auto; padding: env(safe-area-inset-top) calc(16px + env(safe-area-inset-right)) calc(var(--tabs-h) + 28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
   body.quizmode .app { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .card { background: var(--card); border-radius: 30px; }
   .meta { font-size: 13px; color: var(--sub); }
 
   /* ---- ホーム ---- */
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 28px 0 0 8px; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 0 8px; }
   .logo { display: flex; align-items: center; gap: 10px; font-size: 25px; letter-spacing: -0.035em; line-height: 1; }
   .logo img { width: 36px; height: 36px; display: block; }
   .logo b { font-weight: 700; } .logo span span { font-weight: 400; color: var(--sub); }
   .langs { display: flex; }
   .langs button { border: 0; background: none; min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--sub); }
   .langs button[aria-pressed="true"] { font-weight: 700; color: var(--text); }
-  .subjrow { display: flex; align-items: center; gap: 4px; margin: 8px 8px 0; font-size: 14px; color: var(--sub); }
-  .subjrow select { min-height: 44px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--text); padding: 0 4px; max-width: 70%; }
-  .entry { margin-top: 12px; padding: 26px 24px 24px; display: flex; flex-direction: column; }
+  .subjrow { position: relative; display: flex; align-items: center; gap: 4px; margin: 0 8px; font-size: 14px; color: var(--sub); }
+  .subjrow select { min-height: 44px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--text); padding: 0 4px; min-width: 0; flex: 0 1 auto; text-overflow: ellipsis; }
+  .subjrow label { flex: none; white-space: nowrap; }
+  .entry { margin-top: 4px; padding: 18px 22px 18px; display: flex; flex-direction: column; }
   .lbl { font-size: 14px; font-weight: 500; color: var(--sub); }
   .inputwrap { position: relative; }
-  #term { border: 0; background: none; padding: 0 48px 0 0; height: 62px; width: 100%; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+  #term { border: 0; background: none; padding: 0 48px 0 0; height: 52px; width: 100%; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
   .line { border: 0; border-top: 1px solid var(--thin); border-radius: 0; background: none; }
-  #note { padding: 0; height: 58px; width: 100%; font-size: 17px; color: var(--text); }
+  #note { padding: 0; height: 48px; width: 100%; font-size: 17px; color: var(--text); }
   #term:focus, #note:focus { outline: none; }
   #term:focus-visible, #note:focus-visible { outline: none; }
   .clear { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--bg); color: var(--sub); font-size: 22px; line-height: 44px; }
-  .switchrow { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+  .switchrow { min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
   .switch { border: 0; background: none; padding: 6px 0; height: 44px; display: flex; align-items: center; flex: none; }
   .switch .track { display: block; width: 52px; height: 32px; border-radius: 16px; background: var(--off); position: relative; transition: background .2s; }
   .switch .knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 1px 3px rgba(18,21,28,.28); transition: left .2s; }
   .switch[aria-checked="true"] .track { background: var(--blue); }
   .switch[aria-checked="true"] .knob { left: 23px; }
-  .actions { display: flex; gap: 10px; margin-top: 10px; }
-  .primary, .secondary { border: 0; min-height: 54px; border-radius: 27px; font-size: 17px; }
+  .actions { display: flex; gap: 10px; margin-top: 6px; }
+  .primary, .secondary { border: 0; min-height: 50px; border-radius: 25px; font-size: 17px; }
   .primary { flex: 1; background: var(--blue); color: #fff; font-weight: 700; padding: 0 16px; }
   .secondary { background: var(--bg); color: var(--text); font-weight: 500; padding: 0 22px; }
   .actions .secondary:only-child, .actions .primary[hidden] + .secondary { flex: 1; }
@@ -87,23 +89,48 @@
   .welcome .pick button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--bg); font-size: 15px; font-weight: 600; }
   .welcome .pick button.on { background: var(--blue); color: #fff; }
   .welcome #startBtn { width: 100%; }
-  .quizcard { position: relative; display: block; width: 100%; min-height: 330px; margin: 16px 0 0; padding: 0; border: 0; border-radius: 30px; background: var(--navy); color: #fff; overflow: hidden; text-align: left; }
+  #viewHome:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - env(safe-area-inset-top) - var(--tabs-h) - 28px - env(safe-area-inset-bottom) - 1px); min-height: calc(100dvh - env(safe-area-inset-top) - var(--tabs-h) - 28px - env(safe-area-inset-bottom) - 1px); }
+  .quizcard { position: relative; display: block; width: 100%; flex: 1 1 0; min-height: 200px; max-height: 400px; margin: 12px 0 0; padding: 0; border: 0; border-radius: 30px; background: var(--navy); color: #fff; overflow: hidden; text-align: left; }
   .quizcard[aria-disabled="true"] { cursor: default; }
   .qc-title, .qc-none { text-align: left; }
   .quizcard .st { position: absolute; width: 168px; height: 320px; border-radius: 20px; }
   .quizcard .s1 { right: -34px; top: 38px; background: var(--stack1); transform: rotate(17deg); }
   .quizcard .s2 { right: -12px; top: 44px; background: var(--stack2); transform: rotate(10deg); }
   .quizcard .s3 { right: 12px; top: 54px; background: var(--stack3); transform: rotate(3deg); }
-  .quizcard .s4 { right: 36px; top: 68px; background: #fff; transform: rotate(-4deg); display: flex; align-items: center; justify-content: center; padding-bottom: 120px; color: var(--navy); font-size: 92px; font-weight: 700; letter-spacing: -0.04em; }
-  .quizcard .s4.d2 { font-size: 76px; } .quizcard .s4.d3 { font-size: 56px; }
-  .qc-title { position: absolute; left: 24px; top: 24px; right: 160px; font-size: 24px; font-weight: 700; line-height: 1.4; }
-  .qc-start { position: absolute; left: 24px; bottom: 22px; min-height: 44px; border-radius: 22px; padding: 0 20px; background: #fff; color: var(--navy); display: flex; align-items: center; font-size: 15px; font-weight: 700; }
-  .qc-none { position: absolute; left: 24px; right: 24px; bottom: 24px; font-size: 17px; line-height: 1.6; color: var(--navy-sub); white-space: pre-line; }
-  .install { margin: 14px 0 0; text-align: center; }
-  .installbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; color: var(--blue); font-size: 14px; font-weight: 600; }
+  .quizcard .s4 { right: 36px; top: 68px; background: #fff; transform: rotate(-4deg); display: flex; align-items: center; justify-content: center; align-items: flex-start; padding-top: 22px; color: var(--navy); font-size: 84px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+  .quizcard .s4.d2 { font-size: 70px; padding-top: 30px; } .quizcard .s4.d3 { font-size: 52px; padding-top: 38px; }
+  .qc-title { position: absolute; left: 24px; top: 20px; right: 160px; font-size: 24px; font-weight: 700; line-height: 1.4; }
+  .qc-start { position: absolute; left: 24px; bottom: 20px; min-height: 44px; border-radius: 22px; padding: 0 20px; background: #fff; color: var(--navy); display: flex; align-items: center; font-size: 15px; font-weight: 700; }
+  .qc-none { position: absolute; left: 24px; right: 24px; bottom: 20px; font-size: 17px; line-height: 1.6; color: var(--navy-sub); white-space: pre-line; }
+  .install { margin-left: auto; flex: none; }
+  .installbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 4px 0 8px; border: 0; border-radius: 22px; background: none; color: var(--blue); font-size: 14px; font-weight: 600; }
   .installbtn:hover { color: var(--blue-hover); }
-  .installhelp { margin: 4px 8px 0; padding: 12px 16px; background: var(--card); border-radius: 18px; font-size: 14px; color: var(--sub); text-align: left; white-space: pre-line; }
-  .quizcard.zero .st { opacity: .25; height: 150px; }
+  .installbtn.narrow { min-width: 44px; justify-content: center; padding: 0; }
+  .installbtn.narrow svg { width: 20px; height: 20px; }
+  .installbtn.narrow .ilbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .installhelp { position: absolute; top: 100%; left: -8px; right: -8px; z-index: 4; margin: 0; padding: 12px 16px; background: var(--card); box-shadow: 0 6px 24px rgba(18,21,28,.14); border-radius: 18px; font-size: 14px; color: var(--sub); text-align: left; white-space: pre-line; }
+  .quizcard.zero .st { opacity: .25; height: 96px; }
+  @media (max-height: 680px) {
+    .top { padding-top: 4px; }
+    .entry { padding: 14px 20px 14px; }
+    #term { height: 46px; } #note { height: 44px; } .switchrow { min-height: 46px; font-size: 16px; }
+    .primary, .secondary { min-height: 46px; border-radius: 23px; }
+    .quizcard { min-height: 176px; margin-top: 10px; }
+    .qc-title { top: 16px; font-size: 22px; }
+    .quizcard .s1 { top: 26px; } .quizcard .s2 { top: 32px; } .quizcard .s3 { top: 42px; } .quizcard .s4 { top: 54px; padding-top: 14px; font-size: 72px; }
+    .quizcard .s4.d2 { font-size: 60px; padding-top: 22px; } .quizcard .s4.d3 { font-size: 46px; padding-top: 28px; }
+    .quizcard.zero .st { height: 70px; }
+    .qc-start { bottom: 16px; } .qc-none { bottom: 14px; font-size: 16px; }
+  }
+  @media (max-height: 600px) {
+    .top { padding-top: 0; } .logo img { width: 32px; height: 32px; } .logo { font-size: 22px; }
+    .entry { padding: 10px 18px 12px; margin-top: 0; }
+    #term { height: 42px; } #note { height: 42px; } .switchrow { min-height: 44px; }
+    .primary, .secondary { min-height: 44px; border-radius: 22px; }
+    .quizcard { min-height: 150px; margin-top: 8px; }
+    .quizcard .s4 { padding-top: 10px; font-size: 56px; } .quizcard .s4.d2 { font-size: 48px; padding-top: 14px; } .quizcard .s4.d3 { font-size: 38px; padding-top: 18px; }
+    .quizcard.zero .st { height: 50px; }
+  }
   .quizcard.zero .s4 { display: none; }
   .qc-title, .qc-start, .qc-none { z-index: 1; }
   #term { font-size: clamp(26px, 8.7vw, 34px); }
@@ -225,7 +252,7 @@
   <button id="startBtn" type="button" class="primary" data-t="start"></button>
 </div>
 
-<div class="subjrow"><label for="subject" data-t="subjectLabel"></label><select id="subject"></select></div>
+<div class="subjrow"><label for="subject" data-t="subjectLabel"></label><select id="subject"></select><span class="install" id="installWrap" hidden><button id="installBtn" type="button" class="installbtn" aria-expanded="false" aria-controls="installHelp"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10"></path></svg><span class="ilbl" data-t="installBtn"></span></button></span><p id="installHelp" class="installhelp" role="status" hidden></p></div>
 
 <form id="form" class="card entry" aria-labelledby="termLabel">
   <label id="termLabel" for="term" class="lbl" data-t="unknownWord"></label>
@@ -253,10 +280,6 @@
   <span id="quizStart" class="qc-start"></span>
   <span id="quizNone" class="qc-none"></span>
 </button>
-<div class="install" id="installWrap" hidden>
-  <button id="installBtn" type="button" class="installbtn" aria-expanded="false" aria-controls="installHelp"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10"></path></svg><span data-t="installBtn"></span></button>
-  <p id="installHelp" class="installhelp" hidden></p>
-</div>
 </section>
 
 <section id="viewQuiz" class="view quizview" hidden>
@@ -518,7 +541,7 @@ function setSubject(s) {
   localStorage.setItem(SUBJ_KEY, s);
   sumFilter = null; revealed = false; quizSession = null;
   $('clearBtn').click();
-  fillSubjects(); applyMode(); render();
+  fillSubjects(); applyMode(); render(); updateInstall();
 }
 $('subject').onchange = () => {
   if ($('subject').value !== '+') return setSubject($('subject').value);
@@ -1434,12 +1457,22 @@ function renderQuiz() {
   }
 }
 
-document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); if (!$('installHelp').hidden) $('installHelp').textContent = t(isIos ? 'installIos' : 'installOther'); });
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); render(); showWarn(); updateInstall(); if (!$('installHelp').hidden) $('installHelp').textContent = t(isIos ? 'installIos' : 'installOther'); });
 // アプリとして追加（すでにアプリで開いているときは出さない）
 let installEvt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function updateInstall() { $('installWrap').hidden = isStandalone(); }
+function updateInstall() {
+  $('installWrap').hidden = isStandalone();
+  const b = $('installBtn'), sel = $('subject');
+  b.classList.remove('narrow');
+  if ($('installWrap').hidden) return;
+  const cx = (updateInstall.cv ||= document.createElement('canvas')).getContext('2d');
+  cx.font = getComputedStyle(sel).font;
+  const opt = sel.options[sel.selectedIndex], need = opt ? cx.measureText(opt.text).width + 36 : 0;
+  if (sel.clientWidth < need) b.classList.add('narrow');
+}
+addEventListener('resize', updateInstall);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstall(); });
 addEventListener('appinstalled', () => { installEvt = null; $('installWrap').hidden = true; });
 $('installBtn').onclick = async () => {
@@ -1455,6 +1488,7 @@ $('installBtn').onclick = async () => {
   help.hidden = !help.hidden;
   $('installBtn').setAttribute('aria-expanded', String(!help.hidden));
 };
+document.addEventListener('click', e => { if (!$('installHelp').hidden && !e.target.closest('#installBtn, #installHelp')) { $('installHelp').hidden = true; $('installBtn').setAttribute('aria-expanded', 'false'); } });
 applyLang();
 render();
 showView();
