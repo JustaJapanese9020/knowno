@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>knowno</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#EDEFF3">
+<meta name="theme-color" content="#F5F4F2">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,9 +14,9 @@
 <style>
   @font-face { font-family: 'Instrument Sans'; src: url(fonts/InstrumentSans.ttf) format('truetype'); font-weight: 400 700; font-display: swap; }
   :root {
-    --bg: #EDEFF3; --card: #FFFFFF; --text: #12151C; --sub: #5A6270; --ph: #6B7280; --line: #E1E4EA;
-    --blue: #2540C9; --blue-hover: #1A2E99; --navy: #141C4F; --navy-sub: #C9D1F8; --navy-btn: #35428F; --step: #4A57A6;
-    --stack1: #2B3780; --stack2: #4456B8; --stack3: #8E9DEB; --groove: #DDE1E8; --off: #8A92A0;
+    --bg: #F5F4F2; --card: #FFFFFF; --text: #12151C; --sub: #5A6270; --ph: #646A75; --line: #ECE9E5;
+    --blue: #C2470A; --blue-hover: #9E3906; --navy: #C2470A; --navy-sub: #FFF3EB; --navy-btn: #9E3906; --step: #E3864F; --soft: #FFF0E6; --soft-text: #9E3906;
+    --stack1: #D9601E; --stack2: #EE8A52; --stack3: #FFC9A6; --groove: #EAE7E3; --thin: #DCD8D2; --off: #8A92A0;
     --warn-bg: #FFF4D6; --warn-text: #7A4B00; --danger: #B42318;
     --font: 'Instrument Sans', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
     --tabs-h: 58px;
@@ -37,8 +38,9 @@
 
   /* ---- ホーム ---- */
   .top { display: flex; align-items: center; justify-content: space-between; padding: 28px 0 0 8px; }
-  .logo { font-size: 25px; letter-spacing: -0.035em; line-height: 1; }
-  .logo b { font-weight: 700; } .logo span { font-weight: 400; color: var(--sub); }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 25px; letter-spacing: -0.035em; line-height: 1; }
+  .logo img { width: 36px; height: 36px; display: block; }
+  .logo b { font-weight: 700; } .logo span span { font-weight: 400; color: var(--sub); }
   .langs { display: flex; }
   .langs button { border: 0; background: none; min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--sub); }
   .langs button[aria-pressed="true"] { font-weight: 700; color: var(--text); }
@@ -48,7 +50,7 @@
   .lbl { font-size: 14px; font-weight: 500; color: var(--sub); }
   .inputwrap { position: relative; }
   #term { border: 0; background: none; padding: 0 48px 0 0; height: 62px; width: 100%; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-  .line { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+  .line { border: 0; border-top: 1px solid var(--thin); border-radius: 0; background: none; }
   #note { padding: 0; height: 58px; width: 100%; font-size: 17px; color: var(--text); }
   #term:focus, #note:focus { outline: none; }
   #term:focus-visible, #note:focus-visible { outline: none; }
@@ -68,7 +70,7 @@
   .suggest { list-style: none; margin: 4px 0 8px; padding: 4px 0; background: var(--bg); border-radius: 18px; max-height: 300px; overflow-y: auto; }
   .suggest li { padding: 10px 16px; min-height: 44px; border-top: 1px solid var(--line); cursor: pointer; }
   .suggest li:first-child { border-top: 0; }
-  .suggest li:hover { background: #E5E8EE; }
+  .suggest li:hover { background: var(--soft); }
   .suggest .term { font-weight: 700; }
   .suggest .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
@@ -97,7 +99,7 @@
   .qc-title { position: absolute; left: 24px; top: 24px; right: 160px; font-size: 24px; font-weight: 700; line-height: 1.4; }
   .qc-start { position: absolute; left: 24px; bottom: 22px; min-height: 44px; border-radius: 22px; padding: 0 20px; background: #fff; color: var(--navy); display: flex; align-items: center; font-size: 15px; font-weight: 700; }
   .qc-none { position: absolute; left: 24px; right: 24px; bottom: 24px; font-size: 17px; line-height: 1.6; color: var(--navy-sub); white-space: pre-line; }
-  .quizcard.zero .st { opacity: .25; }
+  .quizcard.zero .st { opacity: .25; height: 150px; }
   .quizcard.zero .s4 { display: none; }
   .qc-title, .qc-start, .qc-none { z-index: 1; }
   #term { font-size: clamp(26px, 8.7vw, 34px); }
@@ -131,7 +133,7 @@
   .qans .meta { font-size: 15px; }
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .qbtn { border: 0; min-height: 58px; border-radius: 29px; background: #fff; color: var(--navy); font-size: 17px; font-weight: 700; width: 100%; padding: 6px 12px; line-height: 1.25; }
-  .qbtn small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
+  .qbtn small { display: block; font-size: 12px; font-weight: 500; }
   .qbtn.dark { background: var(--navy-btn); color: #fff; }
   .qbtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .qdone { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; gap: 14px; }
@@ -171,7 +173,7 @@
   .recmenu { padding: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .recmenu .meta { width: 100%; }
   .pill { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--bg); font-size: 14px; font-weight: 600; }
-  .pill.on { background: var(--blue); color: #fff; }
+  .pill.on { background: var(--soft); color: var(--soft-text); }
   .pill.danger { color: var(--danger); }
   .empty { margin-top: 26px; padding: 28px 20px; background: var(--card); border-radius: 22px; color: var(--sub); text-align: center; }
   .rows { margin-top: 26px; border-radius: 22px; padding: 0 20px; }
@@ -206,7 +208,7 @@
 
 <section id="viewHome" class="view">
 <header class="top">
-  <div class="logo" aria-label="knowno"><b>know</b><span>no</span></div>
+  <div class="logo" role="img" aria-label="knowno"><img src="icons/logo.svg" alt=""><span aria-hidden="true"><b>know</b><span>no</span></span></div>
   <div class="langs" role="group" aria-label="表示言語 / Display language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
 </header>
 
@@ -739,7 +741,7 @@ function showView() {
   $('viewRecords').hidden = v !== 'records';
   $('viewQuiz').hidden = v !== 'quiz';
   document.body.classList.toggle('quizmode', v === 'quiz');
-  document.querySelector('meta[name=theme-color]').content = v === 'quiz' ? '#141C4F' : '#EDEFF3';
+  document.querySelector('meta[name=theme-color]').content = v === 'quiz' ? '#C2470A' : '#F5F4F2';
   document.querySelectorAll('.tabs button').forEach(b => b.dataset.view === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (v === 'quiz') { revealed = false; renderQuiz(); }
   window.scrollTo(0, 0);
